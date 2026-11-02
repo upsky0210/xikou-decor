@@ -52,7 +52,7 @@ node --experimental-default-type=module tests/rules.mjs
 
 介面在 `index.html`／`style.css`；家具、規則、2D、3D、範例與狀態管理分別在 `js/`，空間資料在 `data/`。three.js r160 與 OrbitControls 隨附在 `vendor/three/`，MIT 授權見其 `LICENSE`。
 
-GitHub Pages 預定由 main 根目錄部署： https://upsky0210.github.io/xikou-decor/ 。第一版須經使用者看過後再 push，本次僅準備本機版本。
+GitHub Pages 預定由 main 根目錄部署： https://upsky0210.github.io/xikou-decor/ 。1A 已經使用者檢視並同意推送 main，透過 GitHub Pages 提供線上版本。
 
 規格與交接說明：[AGENTS.md](AGENTS.md)。本次未變更旁邊的 3D 校園 repo，也未實作雲端、審核、中庭或操場。
 
@@ -64,4 +64,4 @@ GitHub Pages 預定由 main 根目錄部署： https://upsky0210.github.io/xikou
 - 材質改寫自原校園 `blocks.js` 的程式繪圖與 `blockBox` 公尺 UV；不連回旁邊專案，不使用照片貼圖。木紋、磨石子、布面、玻璃與葉片分開處理。
 - 黑板中央電視僅是既有固定設施的外觀，不新增 JSON 家具。沿用 `schema` 第 1 版、原有家具尺寸與存檔 key，舊檔可直接讀回。
 - 桌面使用柔和陰影，觸控裝置依主要指標類型關閉陰影；實體 iPad 效能與雙指手勢仍待驗收。
-- 初版與 1A 都維持本機供使用者檢視，未推送 GitHub Pages。
+- 1A 經使用者確認後推送 main，正式網址為 https://upsky0210.github.io/xikou-decor/ 。
