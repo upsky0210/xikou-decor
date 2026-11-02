@@ -295,7 +295,7 @@ function preview(e){
   const point=currentView().point(e);
   if(!point)return;
   const base=drag?.source==='item'?documentState.items[drag.index]:{
-    type:pending,rot:0,color:'wood'
+    type:pending,rot:0,color:pending==='desk-set'?'green':'wood'
   }
   ;
   if(!base)return;

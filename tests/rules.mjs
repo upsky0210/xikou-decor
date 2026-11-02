@@ -103,4 +103,28 @@ test('小於 60 cm 的縫不能穿過',()=>{
 
 test('落地家具模型不超出碰撞範圍',()=>{for(const p of catalog.filter(p=>!p.wall)){for(const b of parts(item(p.id,3,3))){assert(Math.abs(b.x)+b.w/2<=p.w/2+.001,p.name+'東西範圍');assert(Math.abs(b.z)+b.d/2<=p.d/2+.001,p.name+'南北範圍');assert(b.y+b.h/2<=p.h+.001,p.name+'高度');}}});
 
+
+
+test('1A 所有配色的模型都維持碰撞尺寸與有效材質',()=>{
+  const kinds=['planks','wool','plain','brick','concrete','leaves','screen','glass'];
+  for(const p of catalog)for(const color of p.colors)for(const b of parts({...item(p.id,3,3),color})){
+    assert(kinds.includes(b.material),p.name+'材質');assert(/^#[0-9a-f]{6}$/i.test(b.color),p.name+'配色');
+    if(!p.wall){assert(Math.abs(b.x)+b.w/2<=p.w/2+.001,p.name+'寬度');assert(Math.abs(b.z)+b.d/2<=p.d/2+.001,p.name+'深度');assert(b.y-b.h/2>=-.001&&b.y+b.h/2<=p.h+.001,p.name+'高度');}
+  }
+});
+const {blockBox}=await import('../js/materials3d.js');
+test('材質 UV 依公尺重複，不隨方塊拉伸',()=>{
+  const g=blockBox(2,3,.5),uv=g.attributes.uv;
+  for(const [face,w,h] of [[0,.5,3],[1,.5,3],[2,2,.5],[3,2,.5],[4,2,3],[5,2,3]]){
+    const ids=[0,1,2,3].map(i=>face*4+i);assert.equal(Math.max(...ids.map(i=>uv.getX(i))),w);assert.equal(Math.max(...ids.map(i=>uv.getY(i))),h);
+  }
+  g.dispose();
+});
+
+
+const {readFileSync}=await import('node:fs');
+test('1A 可讀取第一版實際匯出的布置檔',()=>{
+  const text=readFileSync(new URL('./fixtures/第1版布置.json',import.meta.url),'utf8');
+  const original=JSON.parse(text),result=parseLayout(text);assert.deepEqual(result,original);assert.equal(result.items.length,22);
+});
 console.log(`全部 ${count} 項測試通過。`);

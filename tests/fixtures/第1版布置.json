@@ -1,0 +1,163 @@
+{
+  "schema": "xikou-decor.layout",
+  "v": 1,
+  "space": "class-604",
+  "title": "整齊教室",
+  "items": [
+    {
+      "type": "desk-set",
+      "x": 2.5,
+      "z": 1.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 2.5,
+      "z": 2.5,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 2.5,
+      "z": 4,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 2.5,
+      "z": 5.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 2.5,
+      "z": 6.75,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 4,
+      "z": 1.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 4,
+      "z": 2.5,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 4,
+      "z": 4,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 4,
+      "z": 5.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 4,
+      "z": 6.75,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 5.5,
+      "z": 1.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 5.5,
+      "z": 2.5,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 5.5,
+      "z": 4,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 5.5,
+      "z": 5.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 5.5,
+      "z": 6.75,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 7,
+      "z": 1.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 7,
+      "z": 2.5,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 7,
+      "z": 4,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 7,
+      "z": 5.25,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "desk-set",
+      "x": 7,
+      "z": 6.75,
+      "rot": 270,
+      "color": "green"
+    },
+    {
+      "type": "teacher-desk",
+      "x": 1.4,
+      "z": 6.5,
+      "rot": 270,
+      "color": "wood"
+    },
+    {
+      "type": "stool",
+      "x": 1.25,
+      "z": 2.75,
+      "rot": 90,
+      "color": "wood"
+    }
+  ],
+  "updatedAt": "2026-11-02T03:50:33.925Z"
+}

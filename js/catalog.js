@@ -1,15 +1,15 @@
 export const colors={
   wood:{
-    name:'原木',hex:'#c39b6b'
+    name:'原木',hex:'#b98a5a'
   }
   ,white:{
     name:'米白',hex:'#e6e4d7'
   }
   ,blue:{
-    name:'霧藍',hex:'#81a7b9'
+    name:'霧藍',hex:'#7fa9c2'
   }
   ,green:{
-    name:'森林綠',hex:'#6f9c80'
+    name:'森林綠',hex:'#3f8f74'
   }
 }
 ;
@@ -21,19 +21,16 @@ export const catalog=rows.map(([id,name,w,d,h,c])=>({
 ));
 export const byId=Object.fromEntries(catalog.map(p=>[p.id,p]));
 export const titles=['溫馨閱讀角','小組討論教室','整齊教室','植物森林教室','表演舞台教室','我的夢想教室','一起學習的家','陽光小教室','彩虹閱讀天地','快樂探索教室','友善分享教室','創意小天地','安靜思考角','綠意學習園','合作好夥伴','星光故事屋'];
-// 每一個積木皆以家具中心為原點，供兩種視圖與縮圖共用。
-export function parts(item){
+// 共用家具積木：造型參考原校園 deskAndChair、classroom 與 seniorBack，尺寸維持布置檔規格。
+export function parts(item) {
   const p=byId[item.type],c=colors[item.color]?.hex||colors.wood.hex,out=[];
-  const box=(x,y,z,w,h,d,color=c)=>out.push({
-    x,y,z,w,h,d,color
-  }
-  );
-  const legs=(w,d,h)=>{
-    for(const x of [-1,1])for(const z of [-1,1])box(x*(w/2-.06),h/2,z*(d/2-.06),.06,h,.06,'#667c76');
-  }
-  ;
+  const wood='#b98a5a',darkWood='#815537',metal='#748078';
+  const box=(x,y,z,w,h,d,color=c,material=p.wall?'plain':'planks')=>out.push({x,y,z,w,h,d,color,material});
+  const legs=(w,d,h,z0=0,color=metal,kind='plain')=>{
+    for(const x of [-1,1])for(const z of [-1,1])box(x*(w/2-.035),h/2,z0+z*(d/2-.035),.045,h,.045,color,kind);
+  };
   if(p.wall){
-    box(0,1.6,0,p.w,p.h,p.d,'#b18b5d');
+    box(0,1.6,0,p.w,p.h,p.d,'#b18b5d','planks');
     box(0,1.6,-p.d/2-.005,p.w-.08,p.h-.08,.015,item.color==='blue'?'#cfdfed':item.color==='green'?'#cde1c9':'#f0e7c7');
     const front=-p.d/2-.02;
     if(item.color==='wood'){
@@ -65,112 +62,135 @@ export function parts(item){
       i++)box((i%2-.5)*p.w*.2,1.47+i*p.h*.1,front-.01,p.w*.25,p.h*.11,.01,'#7e9d70');
     }
   }
-  else if(item.type==='desk-set'){
-    box(0,.71,-.18,.6,.08,.52);
-    legs(.52,.48,.67);
-    box(0,.43,.27,.4,.07,.36);
-    box(0,.61,.43,.4,.28,.04);
-    box(0,.2,.27,.3,.4,.28,'#73867e');
+
+  else if(item.type==='desk-set') {
+    box(0,.725,-.18,.6,.05,.54,c,'wool');
+    box(0,.68,-.18,.57,.04,.51,wood);
+    box(0,.59,-.18,.49,.14,.43,wood);
+    box(0,.59,-.397,.39,.07,.01,darkWood);
+    legs(.51,.43,.52,-.18,wood,'planks');
+    box(0,.18,-.18,.49,.045,.045,wood);
+    box(0,.425,.25,.4,.05,.35,wood);
+    legs(.34,.3,.4,.25,wood,'planks');
+    for(const x of [-.17,.17])box(x,.56,.428,.045,.32,.04,wood);
+    box(0,.68,.428,.4,.06,.04,wood);
+    box(0,.57,.428,.4,.07,.04,wood);
   }
-  else if(['round-table','long-table','teacher-desk','stool'].includes(item.type)){
-    if(['round-table','stool'].includes(item.type)){
-      for(let i=0;
-      i<5;
-      i++){
-        const depth=p.d/5,width=p.w*[.6,.92,1,.92,.6][i];
-        box(0,p.h-.05,(i-2)*depth,width,.1,depth);
+  else if(['round-table','long-table','teacher-desk','stool'].includes(item.type)) {
+    const top=p.h-.035;
+    if(['round-table','stool'].includes(item.type)) {
+      for(let i=0;i<7;i++)box(0,top,(i-3)*p.d/7,p.w*[.5,.8,.95,1,.95,.8,.5][i],.07,p.d/7,c);
+      legs(p.w*.62,p.d*.62,p.h-.07,0,wood,'planks');
+    } else {
+      box(0,top,0,p.w,.07,p.d,c);
+      if(item.type==='teacher-desk') {
+        box(0,.44,.09,p.w-.12,.78,p.d-.18,wood);
+        for(const x of [-p.w*.28,p.w*.28]) {
+          box(x,.45,-p.d/2+.025,.32,.62,.035,c);
+          for(const y of [.25,.48,.7])box(x,y,-p.d/2+.003,.13,.025,.006,darkWood,'plain');
+        }
+      } else {
+        legs(p.w-.06,p.d-.06,p.h-.07);
+        box(0,p.h-.15,0,p.w-.1,.14,p.d-.1,wood);
       }
-      legs(p.w*.65,p.d*.65,p.h-.1);
-    }
-    else {
-      box(0,p.h-.05,0,p.w,.1,p.d);
-      legs(p.w,p.d,p.h-.1);
     }
   }
-  else if(item.type.startsWith('plant')){
-    box(0,p.h*.18,0,p.w*.65,p.h*.36,p.d*.65);
-    box(0,p.h*.58,0,.07,p.h*.5,.07,'#827353');
-    for(let i=0;
-    i<3;
-    i++)box(0,p.h*(.5+i*.17),0,p.w*(1-i*.18),p.h*.2,p.d*(1-i*.15),'#6f9865');
-  }
-  else if(item.type==='rug'){
-    box(0,.01,0,p.w,.02,p.d);
-    box(0,.019,0,p.w-.16,.002,p.d-.16,'#d5d6af');
-  }
-  else if(item.type==='beanbag'){
-    box(0,.2,0,.8,.4,.8);
-    box(0,.46,.18,.7,.28,.4);
-  }
-  else if(item.type==='reading-tent'){
-    box(0,.04,0,1.2,.08,1.2);
-    for(let i=0;
-    i<5;
-    i++)box(0,.15+i*.24,.25,1.2-i*.22,.24,.7);
-    box(-.5,.4,-.4,.12,.8,.15);
-    box(.5,.4,-.4,.12,.8,.15);
-  }
-  else if(['tv-cart','whiteboard'].includes(item.type)){
-    box(0,.08,0,p.w,.1,p.d,'#6e8279');
-    box(0,.6,0,.12,1.05,.12,'#6e8279');
-    box(0,1.35,0,p.w,.9,.1);
-    box(0,1.35,-.065,p.w-.12,.77,.04,item.type==='tv-cart'?'#344c54':'#f4f1df');
-  }
-  else if(item.type==='fish-tank'){
-    box(0,.35,0,p.w,.7,p.d);
-    box(0,.89,0,p.w,.38,p.d,'#8fc0c1');
-    box(0,.9,-p.d/2+.02,.13,.09,.03,'#e9b56d');
-  }
-  else if(item.type==='bin-set'){
-    for(let i=0;
-    i<3;
-    i++){
-      box((i-1)*.4,.37,0,.35,.74,.4,['#7d9d88','#88aabc','#d4bc7a'][i]);
-      box((i-1)*.4,.77,0,.37,.06,.4,'#647970');
+  else if(['low-shelf','tall-shelf','locker','broom-cabinet'].includes(item.type)) {
+    const t=.045;
+    box(0,p.h/2,p.d/2-t/2,p.w,p.h,t,wood);
+    for(const x of [-1,1])box(x*(p.w/2-t/2),p.h/2,0,t,p.h,p.d,wood);
+    for(const y of [t/2,p.h-t/2])box(0,y,0,p.w,t,p.d,wood);
+    if(item.type==='locker'||item.type==='broom-cabinet') {
+      const cols=item.type==='locker'?3:1,rows=item.type==='locker'?2:1;
+      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++) {
+        const x=-p.w/2+p.w*(col+.5)/cols,y=p.h*(row+.5)/rows;
+        box(x,y,-p.d/2+.025,p.w/cols-.045,p.h/rows-.05,.04,(row+col)%2?wood:c,'wool');
+        box(x+p.w/cols*.28,y,-p.d/2+.005,.025,.09,.01,darkWood,'plain');
+        box(x,y+p.h/rows*.3,-p.d/2+.002,.14,.035,.004,'#f4efda','plain');
+      }
+    } else {
+      const levels=item.type==='tall-shelf'?4:2;
+      for(let row=0;row<levels;row++) {
+        const y=.06+row*(p.h-.1)/levels;
+        box(0,y,0,p.w-.05,.035,p.d,wood);
+        for(let i=0;i<Math.floor((p.w-.14)/.14);i++) {
+          const h=Math.min(.29,(p.h-.15)/levels*.8)*(i%3===1?.82:1);
+          box(-p.w/2+.12+i*.14,y+h/2+.02,-.015,.09,h,p.d*.7,[c,'#e4c477','#8aab9d','#b57565'][i%4],'wool');
+        }
+      }
     }
   }
-  else {
-    box(0,p.h/2,0,p.w,p.h,p.d);
-    for(let y=.12;
-    y<p.h-.15;
-    y+=.4){
-      box(0,y,-p.d/2+.02,p.w-.12,.3,.025,'#546e62');
-      for(let i=0;
-      i<Math.floor(p.w/.18)-1;
-      i++)box(-p.w/2+.17+i*.18,y,-p.d/2+.02,.11,.24,.04,['#b5c2a1','#c6a46b','#92aeb6'][i%3]);
+  else if(item.type.startsWith('plant')) {
+    box(0,p.h*.15,0,p.w*.6,p.h*.3,p.d*.6,c,'brick');
+    box(0,p.h*.3,0,p.w*.68,.05,p.d*.68,c,'brick');
+    box(0,p.h*.32,0,p.w*.52,.02,p.d*.52,'#6d5434','concrete');
+    box(0,p.h*.58,0,.055,p.h*.5,.055,darkWood);
+    for(let i=0;i<4;i++)box(0,p.h*(.47+i*.14),0,p.w*(1-i*.18),p.h*.16,p.d*(.88-i*.14),i%2?'#6aa34e':'#4d8c3d','leaves');
+  }
+  else if(item.type==='rug') {
+    box(0,.006,0,p.w,.012,p.d,c,'wool');
+    box(0,.014,0,p.w-.14,.004,p.d-.14,'#e7d4a5','wool');
+    for(const x of [-.72,-.24,.24,.72])box(x,.019,0,.06,.002,p.d-.25,c,'wool');
+  }
+  else if(item.type==='beanbag') {
+    box(0,.18,0,.68,.36,.72,c,'wool');
+    box(0,.34,.12,.8,.22,.56,c,'wool');
+    box(0,.48,.25,.64,.24,.3,c,'wool');
+    box(0,.38,-.19,.52,.06,.24,'#e3cba5','wool');
+  }
+  else if(item.type==='reading-tent') {
+    box(0,.035,0,1.2,.07,1.2,c,'wool');
+    for(let i=0;i<6;i++) {
+      const y=.17+i*.2,w=1.16-i*.18;
+      for(const side of [-1,1])box(side*(w/2-.035),y,0,.07,.22,1.14,c,'wool');
+      box(0,y,.55,w,.22,.06,c,'wool');
+    }
+    box(0,.06,-.08,.65,.05,.8,'#e5d8b8','wool');
+  }
+  else if(['tv-cart','whiteboard'].includes(item.type)) {
+    box(0,.11,0,p.w-.08,.06,p.d-.04,metal,'plain');
+    for(const x of [-p.w*.36,p.w*.36])for(const z of [-p.d*.35,p.d*.35])box(x,.04,z,.09,.08,.09,'#3b4140','plain');
+    for(const x of [-p.w*.32,p.w*.32])box(x,.66,.04,.055,1.04,.055,metal,'plain');
+    box(0,1.32,0,p.w, .96,.1,item.type==='tv-cart'?'#343b3e':metal,'plain');
+    box(0,1.32,-.06,p.w-.1,.85,.025,item.type==='tv-cart'?'#91bbcb':'#fbfaf2',item.type==='tv-cart'?'screen':'plain');
+    if(item.type==='whiteboard')box(0,.83,-.12,p.w-.1,.035,.15,metal,'plain');
+  }
+  else if(item.type==='fish-tank') {
+    box(0,.32,0,p.w,.64,p.d,c);
+    for(const x of [-p.w*.24,p.w*.24])box(x,.32,-p.d/2+.02,p.w*.44,.55,.035,wood);
+    box(0,.67,0,p.w,.06,p.d,'#445b57','plain');
+    box(0,.87,0,p.w-.04,.34,p.d-.04,'#a4cbd0','glass');
+    box(0,1.065,0,p.w,.07,p.d,'#445b57','plain');
+    box(0,.73,0,p.w-.08,.04,p.d-.08,'#dfc398','concrete');
+    for(const x of [-.22,.15])box(x,.88,-.12,.11,.065,.04,'#dd9a46','wool');
+    for(const x of [-.32,.31])box(x,.82,.1,.06,.2,.06,'#5c945c','leaves');
+  }
+  else if(item.type==='bin-set') {
+    for(let i=0;i<3;i++) {
+      const x=(i-1)*.4,col=['#6f9f74','#648cb9','#cfac56'][i];
+      box(x,.37,0,.34,.74,.36,col,'wool');
+      box(x,.77,0,.38,.06,.4,col,'plain');
+      box(x,.765,-.01,.22,.065,.17,'#414f49','plain');
+      box(x,.46,-.185,.18,.15,.01,'#f1ecdc','plain');
     }
   }
   return out;
 }
-export function thumbnail(canvas,type){
-  const ctx=canvas.getContext('2d');
-  canvas.width=176;
-  canvas.height=140;
-  ctx.clearRect(0,0,176,140);
-  const p=byId[type],s=55/Math.max(p.w,p.d,p.h,1);
-  const project=(x,y,z)=>[88+(x-z)*s*.85,112+(x+z)*s*.32-y*s];
-  for(const b of parts({
-    type,color:'wood'
-  }
-  ).sort((a,b)=>(a.x+a.z)-(b.x+b.z)||a.y-b.y)){
-    const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,z])=>project(b.x+x*b.w/2,b.y+b.h/2,b.z+z*b.d/2));
-    ctx.fillStyle=b.color;
-    ctx.strokeStyle='#405c4935';
-    ctx.beginPath();
-    pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-    for(const [a,c] of [[1,2],[2,3]]){
-      const q=project(b.x+([-1,1,1,-1][a])*b.w/2,b.y-b.h/2,b.z+([-1,-1,1,1][a])*b.d/2),r=project(b.x+([-1,1,1,-1][c])*b.w/2,b.y-b.h/2,b.z+([-1,-1,1,1][c])*b.d/2);
-      ctx.beginPath();
-      ctx.moveTo(...pts[a]);
-      ctx.lineTo(...pts[c]);
-      ctx.lineTo(...r);
-      ctx.lineTo(...q);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+
+// 等角縮圖與場景共用造型；按所有積木的實際範圍置中，掛牆物件也不會被截掉。
+export function thumbnail(canvas,type) {
+  const ctx=canvas.getContext('2d');canvas.width=232;canvas.height=184;
+  const project=(x,y,z)=>[(x+z)*.866,(x-z)*.42-y];
+  const boxes=parts({type,color:type==='desk-set'?'green':'wood'});
+  const corners=boxes.flatMap(b=>[-1,1].flatMap(x=>[-1,1].flatMap(y=>[-1,1].map(z=>project(b.x+x*b.w/2,b.y+y*b.h/2,b.z+z*b.d/2)))));
+  const minX=Math.min(...corners.map(p=>p[0])),maxX=Math.max(...corners.map(p=>p[0])),minY=Math.min(...corners.map(p=>p[1])),maxY=Math.max(...corners.map(p=>p[1]));
+  const scale=Math.min(208/(maxX-minX),152/(maxY-minY)),to=([x,y])=>[116+(x-(minX+maxX)/2)*scale,94+(y-(minY+maxY)/2)*scale];
+  const shade=(hex,k)=>'#'+hex.slice(1).match(/../g).map(n=>Math.min(255,Math.round(parseInt(n,16)*k)).toString(16).padStart(2,'0')).join('');
+  ctx.clearRect(0,0,232,184);
+  boxes.sort((a,b)=>(a.x-a.z+a.y*.15)-(b.x-b.z+b.y*.15)).forEach(b=>{
+    const v=(x,y,z)=>to(project(b.x+x*b.w/2,b.y+y*b.h/2,b.z+z*b.d/2));
+    for(const [indices,tone] of [[[[1,1,-1],[1,1,1],[1,-1,1],[1,-1,-1]],.78],[[[-1,1,-1],[1,1,-1],[1,-1,-1],[-1,-1,-1]],.9],[[[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]],1.08]]) {
+      ctx.beginPath();indices.forEach(([x,y,z],i)=>{const p=v(x,y,z);i?ctx.lineTo(...p):ctx.moveTo(...p);});ctx.closePath();ctx.fillStyle=shade(b.color,tone);ctx.fill();ctx.strokeStyle='#302b2325';ctx.lineWidth=.7;ctx.stroke();
     }
-  }
+  });
 }

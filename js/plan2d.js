@@ -18,6 +18,7 @@ export class Plan2D{
       x:0,y:0
     }
     ;
+    this.floorPattern=null;
     this.state={
       items:[]
     }
@@ -74,21 +75,27 @@ export class Plan2D{
     }
     const c=canvas.getContext('2d');
     c.setTransform(ratio,0,0,ratio,0,0);
-    c.fillStyle='#eaf0e5';
+    c.fillStyle='#f3eee3';
     c.fillRect(0,0,m.w,m.h);
     c.save();
     c.translate(m.ox,m.oy);
     c.scale(m.s,m.s);
-    c.shadowColor='#354c3430';
+    c.shadowColor='#30291e35';
     c.shadowBlur=20/m.s;
     c.shadowOffsetY=8/m.s;
-    c.fillStyle='#faf8ee';
+    if(!this.floorPattern){
+      const texture=document.createElement('canvas');texture.width=texture.height=64;
+      const t=texture.getContext('2d');t.fillStyle='#e1dfd7';t.fillRect(0,0,64,64);
+      for(let i=0;i<150;i++){t.fillStyle=['#b9b8b0','#efeee6','#cac7bc','#9e9c93'][i%4];t.fillRect((i*31)%64,(i*47+Math.floor(i/64)*11)%64,1,1);}
+      this.floorPattern=c.createPattern(texture,'repeat');this.floorPattern.setTransform(new DOMMatrix().scale(1/64));
+    }
+    c.fillStyle=this.floorPattern;
     c.fillRect(0,0,space.w,space.d);
     c.shadowColor='transparent';
     for(let x=0;
     x<=space.w;
     x+=.25){
-      c.strokeStyle=Math.round(x*4)%4===0?'#d9dfce':'#eaeadd';
+      c.strokeStyle=Math.round(x*4)%4===0?'#c4c2b6':'#d6d3c8';
       c.lineWidth=1/m.s;
       c.beginPath();
       c.moveTo(x,0);
@@ -98,7 +105,7 @@ export class Plan2D{
     for(let z=0;
     z<=space.d;
     z+=.25){
-      c.strokeStyle=Math.round(z*4)%4===0?'#d9dfce':'#eaeadd';
+      c.strokeStyle=Math.round(z*4)%4===0?'#c4c2b6':'#d6d3c8';
       c.beginPath();
       c.moveTo(0,z);
       c.lineTo(space.w,z);
@@ -113,13 +120,19 @@ export class Plan2D{
       x<path.nx;
       x++)if(path.seen[z*path.nx+x])c.fillRect(x*path.step,z*path.step,path.step,path.step);
     }
-    c.strokeStyle='#6b8273';
+    c.strokeStyle='#625b49';
     c.lineWidth=.12;
     c.strokeRect(0,0,space.w,space.d);
     for(const f of space.fixed){
       const b=fixedRect(f,.06);
       if(f.kind==='door'){
-        c.fillStyle='#faf8ee';
+        if(!this.floorPattern){
+      const texture=document.createElement('canvas');texture.width=texture.height=64;
+      const t=texture.getContext('2d');t.fillStyle='#e1dfd7';t.fillRect(0,0,64,64);
+      for(let i=0;i<150;i++){t.fillStyle=['#b9b8b0','#efeee6','#cac7bc','#9e9c93'][i%4];t.fillRect((i*31)%64,(i*47+Math.floor(i/64)*11)%64,1,1);}
+      this.floorPattern=c.createPattern(texture,'repeat');this.floorPattern.setTransform(new DOMMatrix().scale(1/64));
+    }
+    c.fillStyle=this.floorPattern;
         c.fillRect(f.at,-.09,f.width,.18);
         c.fillStyle='#d4bc6e22';
         c.fillRect(f.at,0,f.width,.9);
@@ -140,6 +153,8 @@ export class Plan2D{
         c.fillRect(b.x1-.025,b.z1-.025,b.x2-b.x1+.05,b.z2-b.z1+.05);
       }
     }
+    c.fillStyle='#303737';c.fillRect(.065,space.d/2-.98,.12,1.96);
+    c.fillStyle='#8babbe';c.fillRect(.095,space.d/2-.92,.095,1.84);
     const draw=(item,index,ghost=false)=>{
       const p=byId[item.type];
       c.save();
@@ -164,7 +179,7 @@ export class Plan2D{
       c.restore();
       const b=bounds(item);
       if((!exporting&&index===this.state.selected)||ghost||path?.unreachable.includes(index)){
-        c.strokeStyle=(ghost&&this.state.reason)||path?.unreachable.includes(index)?'#ce5750':'#35745e';
+        c.strokeStyle=(ghost&&this.state.reason)||path?.unreachable.includes(index)?'#ce5750':'#3f6fd8';
         c.lineWidth=.035;
         c.setLineDash(ghost?[.09,.05]:[]);
         c.strokeRect(b.x1-.035,b.z1-.035,b.x2-b.x1+.07,b.z2-b.z1+.07);
