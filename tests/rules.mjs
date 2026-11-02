@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import {
+  space
+}
+from '../data/spaces.js';
+import {
+  catalog,parts
+}
+from '../js/catalog.js';
+import {
+  validate,snap,passage,parseLayout,layout,bounds
+}
+from '../js/rules.js';
+import {
+  example
+}
+from '../js/examples.js';
+const item=(type,x,z,rot=0)=>({
+  type,x,z,rot,color:'wood'
+}
+);
+let count=0;
+function test(name,fn){
+  fn();
+  console.log('通過：'+name);
+  count++;
+}
+test('20 種家具與四種配色',()=>{
+  assert.equal(catalog.length,20);
+  assert(catalog.every(p=>p.colors.length===4));
+}
+);
+test('家具碰撞、相鄰、牆外與旋轉尺寸',()=>{
+  assert.match(validate(item('long-table',3,3),[item('desk-set',3,3)]),/重疊/);
+  assert.equal(validate(item('desk-set',4,3),[item('desk-set',3,3)]),'');
+  assert.match(validate(item('desk-set',0,3),[]),/牆壁/);
+  const b=bounds(item('long-table',3,3,90));
+  assert(Math.abs(b.x2-b.x1-.9)<1e-8);
+}
+);
+test('門口淨空與黑板高家具',()=>{
+  const door=space.fixed.find(f=>f.kind==='door');
+  assert.match(validate(item('stool',door.at+.5,.5),[]),/門口/);
+  assert.match(validate(item('tall-shelf',.8,4),[]),/黑板/);
+  assert.equal(validate(item('low-shelf',.7,4),[]),'');
+}
+);
+test('地毯可重疊家具',()=>assert.equal(validate(item('rug',3,3),[item('desk-set',3,3)]),''));
+test('貼齊格線、牆面與掛牆規則',()=>{
+  assert.equal(snap(item('stool',3.12,3.16)).x,3);
+  assert.equal(snap(item('stool',.18,3)).x,.175);
+  assert.match(validate(item('poster',3,3),[]),/牆上/);
+  const p=snap(item('poster',space.w-.1,3));
+  assert.equal(p.rot,270);
+  assert.equal(validate(p,[]),'');
+}
+);
+test('不能擋窗',()=>assert.match(validate(snap(item('plant-l',4,space.d-.3)),[]),/窗戶/));
+test('兩個範例符合規則，JSON 往返不失真',()=>{
+  for(const group of [false,true]){
+    const data=example(group);
+    for(let i=0;
+    i<data.items.length;
+    i++)assert.equal(validate(data.items[i],data.items,i),'');
+    assert.deepEqual(parseLayout(JSON.stringify(data)),data);
+  }
+  assert.equal(example().items.filter(i=>i.type==='desk-set').length,20);
+  assert.equal(example(true).items.filter(i=>i.type==='long-table').length,4);
+}
+);
+test('拒絕損壞、不支援與惡意 JSON',()=>{
+  for(const v of ['{', '{}',JSON.stringify({
+    ...example(),v:2
+  }
+  ),JSON.stringify({
+    ...example(),title:'自由打字'
+  }
+  ),JSON.stringify({
+    ...example(),items:[item('unknown',3,3)]
+  }
+  ),JSON.stringify({
+    ...example(),items:[item('desk-set',-10,3)]
+  }
+  )])assert.throws(()=>parseLayout(v));
+}
+);
+test('空教室和一般範例通行',()=>{
+  assert.equal(passage([]).unreachable.length,0);
+  assert.deepEqual(passage(example().items).unreachable,[]);
+}
+);
+test('被櫃子包住的課桌椅無法到達',()=>{
+  const objects=[item('desk-set',4,4),item('long-table',4,3.1),item('long-table',4,4.9),item('long-table',2.9,4,90),item('long-table',5.1,4,90)];
+  assert.deepEqual(passage(objects).unreachable,[0]);
+}
+);
+test('小於 60 cm 的縫不能穿過',()=>{
+  const objects=[item('desk-set',4,4),item('long-table',4,3),item('long-table',4,5),item('long-table',2.75,4,90),item('long-table',5.25,4,90)];
+  assert.deepEqual(passage(objects).unreachable,[0]);
+}
+);
+
+
+test('落地家具模型不超出碰撞範圍',()=>{for(const p of catalog.filter(p=>!p.wall)){for(const b of parts(item(p.id,3,3))){assert(Math.abs(b.x)+b.w/2<=p.w/2+.001,p.name+'東西範圍');assert(Math.abs(b.z)+b.d/2<=p.d/2+.001,p.name+'南北範圍');assert(b.y+b.h/2<=p.h+.001,p.name+'高度');}}});
+
+console.log(`全部 ${count} 項測試通過。`);

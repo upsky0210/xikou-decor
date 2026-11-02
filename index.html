@@ -1,6 +1,98 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>布置溪口</title>
-<style>body{font-family:system-ui,sans-serif;background:#f4efe3;color:#2a2a2a;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px;text-align:center}</style></head>
-<body><main><h1>🪑 布置溪口</h1><p>學生布置學校的工具，製作中，敬請期待！</p><p><a href="https://upsky0210.github.io/xikou-3d-campus/">先去逛 3D 溪口校園</a></p></main></body>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>布置溪口｜我的教室設計室</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<header>
+<div class="brand">
+<b class="logo">▦</b>
+<div>
+<strong>布置溪口</strong>
+<small>我的教室設計室</small>
+</div>
+</div>
+<label class="title-label">作品名稱<select id="title" aria-label="作品名稱">
+</select>
+</label>
+<div class="toolbar">
+<button id="undo">↶ 復原</button>
+<button id="redo">↷ 重做</button>
+<button id="files">▣ 我的作品</button>
+<button id="export">↗ 匯出</button>
+<button id="clear">清空</button>
+</div>
+</header>
+<main>
+<aside id="catalog">
+<div class="aside-heading">
+<span class="eyebrow">選一件，開始布置</span>
+<h1>家具目錄</h1>
+<p>拖進教室，或點選後再點地板。</p>
+</div>
+<nav id="categories" aria-label="家具分類">
+</nav>
+<div id="products">
+</div>
+</aside>
+<section class="workspace">
+<div class="workspace-top">
+<div>
+<span class="eyebrow">溪口國小 · 勤學樓 4F</span>
+<h2>六年四班教室 <small>8.89 × 7.78 m</small>
+</h2>
+</div>
+<div class="view-switch">
+<button id="two" aria-pressed="true">▦ 2D 俯視</button>
+<button id="three" aria-pressed="false">◇ 3D 立體</button>
+</div>
+</div>
+<div id="stage">
+<canvas id="plan" aria-label="教室平面圖">
+</canvas>
+<div id="scene" hidden>
+</div>
+<div class="stage-badge">北 ↑ <span>每格 25 cm</span>
+</div>
+<div id="selection" hidden>
+</div>
+<div class="zoom">
+<button id="zoomout" aria-label="縮小">−</button>
+<button id="fit">全景</button>
+<button id="zoomin" aria-label="放大">＋</button>
+</div>
+</div>
+<div class="workspace-bottom">
+<div>
+<span class="status-dot">
+</span>
+<span id="status" role="status" aria-live="polite">準備好開始布置了</span>
+</div>
+<button id="check">♧ 通行檢查</button>
+</div>
+<div class="help">
+<span>單指移動家具 · 雙指縮放平移</span>
+<span id="count">
+</span>
+<span>門向內開為示意，方向待確認</span>
+</div>
+</section>
+</main>
+<dialog id="dialog">
+<div class="dialog-heading">
+<h2 id="dialog-title">
+</h2>
+<button id="close" aria-label="關閉">✕</button>
+</div>
+<div id="dialog-body">
+</div>
+</dialog>
+<input type="file" id="import" accept=".json,application/json" hidden>
+<script type="module" src="js/app.js">
+</script>
+</body>
 </html>
