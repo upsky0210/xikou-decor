@@ -7,9 +7,13 @@ import {
 }
 from '../data/spaces.js';
 import {
-  snap,validate,layout,parseLayout,passage
+  snap,validate,layout,parseLayout,passage,violations
 }
 from './rules.js';
+import {
+  readSaves,packSaves,LIMIT
+}
+from './store.js';
 import {
   example
 }
@@ -25,28 +29,70 @@ const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.ran
 function status(text){
   $('status').textContent=text;
 }
+// 開站讀檔。一份作品讀不出來時原樣留在 broken，不影響其他份；
+// 整包讀不出來時先備份到 backupKey，備份不成功就鎖住（storageLocked），絕不覆寫原本的資料。
+const backupKey=key+':backup',lockedText='這台裝置的舊存檔讀不出來，為了不蓋掉它，先不自動存檔。請匯出 JSON 保留作品。';
+let broken=[],storageLocked=false,backup=null,invalid=[],inspected=null,startNotice='';
 try{
   const raw=localStorage.getItem(key);
-  if(raw){
-    const saved=JSON.parse(raw);
-    if(!Array.isArray(saved.saves)||saved.saves.length>10)throw Error();
-    saves=saved.saves.map(s=>({
-      id:String(s.id),data:parseLayout(s.data)
-    }
-    ));
-    active=saved.active;
-    documentState=copy(saves.find(s=>s.id===active)?.data||example());
+  try{
+    backup=localStorage.getItem(backupKey);
   }
+  catch{
+  }
+  const read=readSaves(raw);
+  if(read.corrupt){
+    try{
+      localStorage.setItem(backupKey,raw);
+      backup=raw;
+      startNotice='舊存檔讀不出來，已另外備份，可以在「我的作品」下載。現在從範例開始。';
+    }
+    catch{
+      storageLocked=true;
+      storageWarning=true;
+      startNotice=lockedText;
+    }
+  }
+  saves=read.saves;
+  broken=read.broken;
+  active=read.active;
+  const row=saves.find(s=>s.id===active);
+  if(row)documentState=copy(row.data);
+  if(broken.length)startNotice=`有 ${broken.length} 份舊作品讀不出來，已保留在「我的作品」裡，其他作品不受影響。`;
 }
 catch{
   storageWarning=true;
-  status('無法讀取瀏覽器存檔，請匯出 JSON 保留作品。');
+  startNotice='無法讀取瀏覽器存檔，請匯出 JSON 保留作品。';
+}
+const full=()=>saves.length+broken.length>=LIMIT;
+const invalidText=()=>`有 ${invalid.length} 件家具的位置不符合現在的規則，已用紅框標出，請把它們搬到別的位置。`;
+// 把目前的作品清單寫進瀏覽器；回傳有沒有存成功。
+function write(){
+  if(storageLocked){
+    storageWarning=true;
+    status(lockedText);
+    return false;
+  }
+  try{
+    localStorage.setItem(key,packSaves(active,saves,broken));
+    storageWarning=false;
+    return true;
+  }
+  catch{
+    storageWarning=true;
+    status('瀏覽器無法存檔，請匯出 JSON，關閉網頁後作品可能消失。');
+    return false;
+  }
 }
 function persist(){
-  if(!active){
-    if(saves.length>=10){
-      status('已經有 10 份作品，請先刪除一份或匯出 JSON。');
-      return;
+  const row=saves.find(s=>s.id===active);
+  if(row)row.data=copy(documentState);
+  else{
+    if(full()){
+      active=null;
+      storageWarning=true;
+      status(`已經有 ${LIMIT} 份作品，這份還沒有存檔。請先刪除一份或匯出 JSON。`);
+      return false;
     }
     active=id();
     saves.push({
@@ -54,32 +100,19 @@ function persist(){
     }
     );
   }
-  else{
-    const row=saves.find(s=>s.id===active);
-    if(row)row.data=copy(documentState);
-    else{
-      active=null;
-      return persist();
-    }
-  }
-  try{
-    localStorage.setItem(key,JSON.stringify({
-      active,saves
-    }
-    ));
-    storageWarning=false;
-  }
-  catch{
-    storageWarning=true;
-    status('瀏覽器無法存檔，請匯出 JSON，關閉網頁後作品可能消失。');
-  }
+  return write();
 }
 const plan=new Plan2D($('plan'));
 const state=()=>({
-  items:documentState.items,title:documentState.title,selected,ghost,reason,path
+  items:documentState.items,title:documentState.title,selected,ghost,reason,path,invalid
 }
 );
 function render(){
+  // 作品內容換了才重新檢查，拖曳中每次重畫不用再算一遍。
+  if(inspected!==documentState){
+    inspected=documentState;
+    invalid=violations(documentState.items);
+  }
   plan.set(state());
   view3d?.set(state());
   $('title').value=documentState.title;
@@ -97,8 +130,7 @@ function commit(next,message='已自動存到這台裝置。'){
   ghost=null;
   reason='';
   path=null;
-  persist();
-  if(!storageWarning)status(message);
+  if(persist())status(message);
   render();
 }
 function history(back){
@@ -110,8 +142,7 @@ function history(back){
   documentState=from.pop();
   selected=-1;
   path=null;
-  persist();
-  status(back?'已復原上一步。':'已重做。');
+  if(persist())status(back?'已復原上一步。':'已重做。');
   render();
 }
 $('title').innerHTML=titles.map(t=>`<option>${t}</option>`).join('');
@@ -557,34 +588,35 @@ $('clear').onclick=()=>{
 function load(data,saveId=null){
   cancelDrag();
   pending=null;
-  undo.push(copy(documentState));
+  // 換作品時清空復原紀錄：不然按復原會把上一份作品的內容存進剛開啟的這一份。
+  undo=[];
   redo=[];
   active=saveId;
   documentState=copy(data);
   selected=-1;
   path=null;
-  persist();
+  const saved=persist();
   render();
   $('dialog').close();
-  status('作品已讀取。');
+  if(saved)status(invalid.length?invalidText():'作品已讀取。');
 }
 function files(){
   const body=dialog('我的作品');
   const p=document.createElement('p');
   p.className='note';
-  p.textContent=`作品只留在這台裝置的瀏覽器，最多 10 份。目前 ${saves.length} 份。請匯出 JSON 備份。`;
+  p.textContent=`作品只留在這台裝置的瀏覽器，最多 ${LIMIT} 份。目前 ${saves.length+broken.length} 份。請匯出 JSON 備份。`;
   body.append(p);
   const actions=document.createElement('div');
   actions.className='dialog-actions';
   body.append(actions);
   action(actions,'存檔',()=>{
-    persist();
+    const saved=persist();
     files();
-    if(!storageWarning)status('已存檔。');
+    if(saved)status('已存檔。');
   }
   );
   action(actions,'複製目前作品',()=>{
-    if(saves.length>=10){
+    if(full()){
       status('最多 10 份作品，請先刪除一份。');
       return;
     }
@@ -595,7 +627,7 @@ function files(){
   );
   action(actions,'讀取 JSON',()=>$('import').click());
   for(const [label,group]of [['範例：一般教室',false],['範例：小組討論',true]])action(actions,label,()=>{
-    if(saves.length>=10){
+    if(full()){
       status('請先刪除一份作品再新增範例。');
       return;
     }
@@ -608,9 +640,9 @@ function files(){
     const strong=document.createElement('strong');
     strong.textContent=(s.id===active?'● ':'')+s.data.title;
     row.append(strong);
-    action(row,'開啟',()=>load(parseLayout(s.data),s.id));
+    action(row,'開啟',()=>load(s.data,s.id));
     action(row,'複製',()=>{
-      if(saves.length>=10){
+      if(full()){
         status('最多 10 份作品。');
         return;
       }
@@ -638,16 +670,7 @@ function files(){
           redo=[];
           path=null;
         }
-        try{
-          localStorage.setItem(key,JSON.stringify({
-            active,saves
-          }
-          ));
-        }
-        catch{
-          storageWarning=true;
-          status('瀏覽器無法更新存檔。');
-        }
+        write();
         render();
         files();
       }
@@ -655,6 +678,47 @@ function files(){
       action(b,'取消',files);
     }
     );
+    body.append(row);
+  }
+  // 讀不出來的舊作品：不顯示內容（裡面可能有清單以外的文字），只提供下載原始檔與刪除。
+  broken.forEach((raw,n)=>{
+    const row=document.createElement('div');
+    row.className='save-row';
+    const strong=document.createElement('strong');
+    strong.textContent=`⚠ 讀不出來的舊作品 ${n+1}`;
+    row.append(strong);
+    action(row,'下載原始檔',()=>download(new Blob([JSON.stringify(raw,null,2)],{
+      type:'application/json'
+    }
+    ),`讀不出來的舊作品-${n+1}.json`));
+    action(row,'刪除',()=>{
+      const b=dialog('刪除這份讀不出來的作品？');
+      const note=document.createElement('p');
+      note.className='note';
+      note.textContent='刪除後無法復原。如果還想請老師幫忙救回來，請先下載原始檔。';
+      b.append(note);
+      action(b,'確定刪除',()=>{
+        broken=broken.filter(x=>x!==raw);
+        write();
+        files();
+      }
+      );
+      action(b,'取消',files);
+    }
+    );
+    body.append(row);
+  }
+  );
+  if(backup){
+    const row=document.createElement('div');
+    row.className='save-row';
+    const strong=document.createElement('strong');
+    strong.textContent='⚠ 讀不出來的舊存檔備份';
+    row.append(strong);
+    action(row,'下載備份',()=>download(new Blob([backup],{
+      type:'text/plain'
+    }
+    ),'布置溪口-舊存檔備份.txt'));
     body.append(row);
   }
 }
@@ -705,7 +769,7 @@ $('import').onchange=async e=>{
   try{
     if(file.size>1000000)throw new Error('檔案太大，請選擇 1 MB 以內的布置 JSON。');
     const data=parseLayout(await file.text());
-    if(saves.length>=10)throw new Error('已經有 10 份作品，請先刪除一份再讀檔。');
+    if(full())throw new Error('已經有 10 份作品，請先刪除一份再讀檔。');
     load(data);
   }
   catch(error){
@@ -744,3 +808,5 @@ window.addEventListener('keydown',e=>{
 );
 render();
 if(!storageWarning)persist();
+if(startNotice)status(startNotice);
+else if(invalid.length)status(invalidText());

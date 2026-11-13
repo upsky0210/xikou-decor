@@ -127,4 +127,36 @@ test('1A 可讀取第一版實際匯出的布置檔',()=>{
   const text=readFileSync(new URL('./fixtures/第1版布置.json',import.meta.url),'utf8');
   const original=JSON.parse(text),result=parseLayout(text);assert.deepEqual(result,original);assert.equal(result.items.length,22);
 });
+
+// ---- 瀏覽器存檔（js/store.js）：2026-11-13 檢查報告 A1 ----
+const {readSaves,packSaves}=await import('../js/store.js');
+const {violations}=await import('../js/rules.js');
+const overlapping=()=>{const data=example();data.items.push(item('stool',data.items[0].x,data.items[0].z));return data;};
+test('位置不合規則的舊作品仍讀得進存檔，並能指出是哪幾件',()=>{
+  const data=overlapping(),last=data.items.length-1;
+  assert.throws(()=>parseLayout(data),/不符合規則/);
+  assert.equal(parseLayout(data,{rules:false}).items.length,data.items.length);
+  assert.deepEqual(violations(data.items),[0,last]);
+  assert.deepEqual(violations(example().items),[]);
+});
+test('一份存檔讀不出來，其他份不受影響，而且原樣保留',()=>{
+  const unreadable={id:'x',data:{...example(),v:99}};
+  const raw=JSON.stringify({active:'b',saves:[{id:'a',data:example()},unreadable,{id:'b',data:overlapping()},null]});
+  const read=readSaves(raw);
+  assert.equal(read.corrupt,false);
+  assert.deepEqual(read.saves.map(s=>s.id),['a','b']);
+  assert.deepEqual(read.broken,[unreadable,null]);
+  assert.equal(read.active,'b');
+  // 再存一次、再讀一次，四份都還在。
+  const again=readSaves(packSaves(read.active,read.saves,read.broken));
+  assert.deepEqual(again.saves.map(s=>s.id),['a','b']);
+  assert.deepEqual(again.broken,[unreadable,null]);
+});
+test('目前作品讀不出來時改開第一份；整包損壞要回報 corrupt',()=>{
+  const raw=JSON.stringify({active:'x',saves:[{id:'x',data:{}},{id:'a',data:example()}]});
+  assert.equal(readSaves(raw).active,'a');
+  assert.equal(readSaves(JSON.stringify({active:'x',saves:[{id:'x',data:{}}]})).active,null);
+  for(const bad of ['{','null','[]','{"saves":3}'])assert.equal(readSaves(bad).corrupt,true,bad);
+  for(const empty of [null,''])assert.deepEqual(readSaves(empty),{saves:[],broken:[],active:null,corrupt:false});
+});
 console.log(`全部 ${count} 項測試通過。`);

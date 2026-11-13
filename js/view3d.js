@@ -140,8 +140,9 @@ export class View3D {
     const group=new THREE.Group(),invalid=index===-2&&this.state.reason;
     for(const b of parts(item))this.box(group,b.w,b.h,b.d,b.x,b.y,b.z,invalid?'#d85c51':b.color,invalid?'wool':b.material);
     group.rotation.y=-item.rot*Math.PI/180;group.position.set(item.x,0,item.z);group.userData.index=index;this.furniture.add(group);
-    if(index===this.state.selected||index===-2||this.state.path?.unreachable.includes(index)) {
-      const b=bounds(item),red=invalid||this.state.path?.unreachable.includes(index);
+    const bad=this.state.invalid?.includes(index);
+    if(index===this.state.selected||index===-2||bad||this.state.path?.unreachable.includes(index)) {
+      const b=bounds(item),red=invalid||bad||this.state.path?.unreachable.includes(index);
       const helper=new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(b.x1,.025,b.z1),new THREE.Vector3(b.x2,.06,b.z2)),red?'#c0392b':'#3f6fd8');
       this.furniture.add(helper);
     }

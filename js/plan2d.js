@@ -178,8 +178,10 @@ export class Plan2D{
       }
       c.restore();
       const b=bounds(item);
-      if((!exporting&&index===this.state.selected)||ghost||path?.unreachable.includes(index)){
-        c.strokeStyle=(ghost&&this.state.reason)||path?.unreachable.includes(index)?'#ce5750':'#3f6fd8';
+      // 位置不符合現在規則的舊家具（讀進舊作品時才會有）也標紅。
+      const bad=!exporting&&!ghost&&this.state.invalid?.includes(index);
+      if((!exporting&&index===this.state.selected)||ghost||bad||path?.unreachable.includes(index)){
+        c.strokeStyle=(ghost&&this.state.reason)||bad||path?.unreachable.includes(index)?'#ce5750':'#3f6fd8';
         c.lineWidth=.035;
         c.setLineDash(ghost?[.09,.05]:[]);
         c.strokeRect(b.x1-.035,b.z1-.035,b.x2-b.x1+.07,b.z2-b.z1+.07);

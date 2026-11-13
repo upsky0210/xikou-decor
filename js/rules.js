@@ -150,7 +150,17 @@ export function passage(items){
   }
   ;
 }
-export function parseLayout(value){
+// 回傳位置不符合規則的家具索引；讀進舊作品時用來標紅，讓學生自己搬開。
+export function violations(items){
+  const out=[];
+  items.forEach((item,i)=>{
+    if(validate(item,items,i))out.push(i);
+  }
+  );
+  return out;
+}
+// rules:false 只檢查格式、不檢查擺放規則，給瀏覽器存檔用：規則調整後舊作品仍要打得開。
+export function parseLayout(value,{rules=true}={}){
   let data;
   try{
     data=typeof value==='string'?JSON.parse(value):value;
@@ -168,7 +178,7 @@ export function parseLayout(value){
   }
   );
   for(let i=0;
-  i<items.length;
+  rules&&i<items.length;
   i++){
     const reason=validate(items[i],items,i);
     if(reason)throw new Error('布置檔的位置不符合規則：'+reason);

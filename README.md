@@ -41,16 +41,16 @@ python -m http.server 5182
 需要 Node.js 22，不需安裝套件或建置：
 
 ```powershell
-node --experimental-default-type=module tests/rules.mjs
+node tests/rules.mjs
 ```
 
-15 項自動測試涵蓋第一版實際匯出檔相容性、所有家具配色的模型尺寸、材質 UV 公尺比例、碰撞、旋轉範圍、淨空、黑板與窗戶限制、地毯例外、掛牆、兩個範例、JSON 格式與往返、通道阻塞、模型與碰撞範圍一致性。`tests/損壞範例.json` 是刻意無效的讀檔測試素材。
+18 項自動測試涵蓋瀏覽器存檔的讀取（一份壞掉不影響其他份、位置不合規則的舊作品仍讀得進來）、第一版實際匯出檔相容性、所有家具配色的模型尺寸、材質 UV 公尺比例、碰撞、旋轉範圍、淨空、黑板與窗戶限制、地毯例外、掛牆、兩個範例、JSON 格式與往返、通道阻塞、模型與碰撞範圍一致性。`tests/損壞範例.json` 是刻意無效的讀檔測試素材。
 
 實體 iPad Safari、雙指手勢與私密瀏覽仍需在實機驗收；桌面瀏覽器尺寸模擬不能取代實機測試。
 
 ## 程式與部署
 
-介面在 `index.html`／`style.css`；家具、規則、2D、3D、範例與狀態管理分別在 `js/`，空間資料在 `data/`。three.js r160 與 OrbitControls 隨附在 `vendor/three/`，MIT 授權見其 `LICENSE`。
+介面在 `index.html`／`style.css`；家具、規則、2D、3D、範例、存檔讀取（`store.js`）與狀態管理分別在 `js/`，空間資料在 `data/`。three.js r160 與 OrbitControls 隨附在 `vendor/three/`，MIT 授權見其 `LICENSE`。
 
 GitHub Pages 預定由 main 根目錄部署： https://upsky0210.github.io/xikou-decor/ 。1A 已經使用者檢視並同意推送 main，透過 GitHub Pages 提供線上版本。
 
@@ -65,3 +65,10 @@ GitHub Pages 預定由 main 根目錄部署： https://upsky0210.github.io/xikou
 - 黑板中央電視僅是既有固定設施的外觀，不新增 JSON 家具。沿用 `schema` 第 1 版、原有家具尺寸與存檔 key，舊檔可直接讀回。
 - 桌面使用柔和陰影，觸控裝置依主要指標類型關閉陰影；實體 iPad 效能與雙指手勢仍待驗收。
 - 1A 經使用者確認後推送 main，正式網址為 https://upsky0210.github.io/xikou-decor/ 。
+
+## 存檔保護（2026-11-13）
+
+- 瀏覽器裡的作品逐份讀取：一份讀不出來時會原樣保留，在「我的作品」可以下載原始檔或刪除，其他作品不受影響。
+- 整包存檔讀不出來時，會先備份到 `xikou-decor:v1:backup`（「我的作品」可下載）再從範例開始；備份不成功就不自動存檔，避免蓋掉舊資料。
+- 規則調整後，舊作品裡位置不合規則的家具會用紅框標出，請學生搬開；作品本身仍然打得開。匯入 JSON 檔仍會完整檢查。
+- 檢查結果與待辦見 `docs/檢查報告-2026-11-13.md` 與 AGENTS.md 的「下一輪工作」。
