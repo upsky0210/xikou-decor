@@ -7,5 +7,5 @@ for(const dir of ['js','data'])for(const file of readdirSync(dir).filter(f=>f.en
   const key='./'+dir+'/'+file;
   imports[key]=key+'?v='+version;
 }
-const html=readFileSync('index.html','utf8').replace(/<script type="importmap">.*?<\/script>/,'<script type="importmap">'+JSON.stringify({imports})+'</script>').replace(/(style.css|js\/app.js)(?:\?v=[\w-]+)?"/g,'$1?v='+version+'"');
+const html=readFileSync('index.html','utf8').replace(/<script type="importmap">.*?<\/script>/,'<script type="importmap">'+JSON.stringify({imports})+'</script>').replace(/(href="style\.css|src="js\/app\.js)(?:\?v=[\w-]+)?"/g,'$1?v='+version+'"');
 writeFileSync('index.html',html);

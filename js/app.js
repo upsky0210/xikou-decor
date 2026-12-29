@@ -24,7 +24,8 @@ import {
 from './plan2d.js';
 const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
 import {missions,evaluate} from './missions.js';
-const key='xikou-decor:v1';
+const demo=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).has('demo');
+const key=demo?'xikou-decor:demo:editor:v1':'xikou-decor:v1';
 let documentState=example(),saves=[],active=null,selected=-1,pending=null,ghost=null,reason='',path=null,undo=[],redo=[],mode='2d',view3d=null,drag=null,storageWarning=false;
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 function status(text){
@@ -62,6 +63,7 @@ try{
   if(broken.length)startNotice=`有 ${broken.length} 份舊作品讀不出來，已保留在「我的作品」裡，其他作品不受影響。`;
 }
 catch{
+  storageLocked=true;
   storageWarning=true;
   startNotice='無法讀取瀏覽器存檔，請匯出 JSON 保留作品。';
 }
@@ -758,6 +760,7 @@ $('export').onclick=()=>{
   action(body,'2D 平面圖 PNG',async()=>{
     ghost=null;
     render();
+    plan.set(state());
     download(await plan.png(),filename+'-平面圖.png');
   }
   );
@@ -818,7 +821,7 @@ window.addEventListener('keydown',e=>{
   }
 }
 );
-const bookKey='xikou-decor:book:v1';
+const bookKey=demo?'xikou-decor:demo:book:v1':'xikou-decor:book:v1';
 let badges=[],mission=null,checked=null,progress=[];
 try{
   const ids=JSON.parse(localStorage.getItem(bookKey)||'[]');
@@ -895,3 +898,17 @@ $('walk').onclick=()=>play('walk');
 $('bell').onclick=()=>play('bell');
 
 $('sky').onchange=()=>view3d.weather($('sky').selectedIndex);
+
+if(demo){
+  document.title='第 2 階段 · 本機演練';
+  const launcher=action(document.querySelector('.toolbar'),'演練展覽',async()=>{
+    const {setupShow}=await import('./exhibition.js');
+    launcher.onclick=setupShow({dialog,note,action,plan,current:()=>documentState,id,open:data=>{
+      if(full())return false;
+      load(data);return true;
+    }});
+    launcher.onclick();
+  });
+  launcher.id='exhibit';
+  status('本機演練區 · 不會送出作品。請按「演練展覽」切換身分。');
+}

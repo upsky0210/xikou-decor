@@ -182,4 +182,23 @@ test('任務要有完整動線和指定家具',()=>{
   for(let i=0;i<5;i++)assert(!evaluate(i,[]).every(t=>t[1]));
   assert(evaluate(0,[item('rug',4,4),item('beanbag',3.5,4),item('beanbag',4.5,4),item('low-shelf',6,4)]).every(t=>t[1]));
 });
+const {change,visible}=await import('../js/exhibition.js');
+test('本機演練隔離草稿、送審、退回、匿名展覽與撤展',()=>{
+  const data=example();
+  const drafts=change([],'甲','save','1',data);
+  data.items.length=0;
+  assert.equal(visible(drafts,'乙').length+visible(drafts,'老師').length,0);
+  assert.throws(()=>change(drafts,'乙','submit','1'));
+  const sent=change(drafts,'甲','submit','1');
+  assert.throws(()=>change(sent,'甲','approve','1'));
+  assert.equal(visible(sent,'展覽').length,0);
+  assert.equal(change(sent,'老師','return','1','請調整座位安排')[0].state,'returned');
+  const live=change(sent,'老師','approve','1');
+  const publicRow=visible(live,'展覽')[0];
+  assert(!('owner' in publicRow)&&!('id' in publicRow));
+  assert.equal(publicRow.data.items.length,21);
+  assert.equal(visible(change(live,'老師','withdraw','1'),'展覽').length,0);
+  assert.throws(()=>change([{...sent[0],data}],'老師','approve','1'));
+  assert.throws(()=>visible([{...live[0],data}],'展覽'));
+});
 console.log(`全部 ${count} 項測試通過。`);

@@ -150,3 +150,9 @@ dialog::backdrop { background:#29282080; }
 }
 
 #sky{min-width:78px;padding:6px}.playing #sky{display:none}@media(max-width:1150px){.dock:has(#selection:not([hidden])) #sky{display:none}}
+
+#exhibit {background:#b5ddcb}
+.exhibit {border-top:2px dashed #ad9970;margin:12px 0;padding:8px 0;display:flow-root}
+.exhibit canvas{float:left;width:145px;margin-right:16px}
+.exhibit button,.exhibit select{margin:5px 6px 5px 0}
+@media(min-width:821px) and (max-width:980px){header:has(#exhibit) .brand{display:none}}
