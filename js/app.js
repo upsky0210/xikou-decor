@@ -24,7 +24,7 @@ import {
 from './plan2d.js';
 const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
 import {missions,evaluate} from './missions.js';
-const demo=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).has('demo');
+const demo=new URLSearchParams(location.search).get('demo')==='1';
 const key=demo?'xikou-decor:demo:editor:v1':'xikou-decor:v1';
 let documentState=example(),saves=[],active=null,selected=-1,pending=null,ghost=null,reason='',path=null,undo=[],redo=[],mode='2d',view3d=null,drag=null,storageWarning=false;
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
