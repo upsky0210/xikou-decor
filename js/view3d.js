@@ -154,6 +154,7 @@ export class View3D {
     for(const h of hits){let o=h.object;while(o.parent&&o.parent!==this.furniture)o=o.parent;if(o.userData.index>=0)return o.userData.index;}return -1;
   }
   render() {
+    if(this.host.hidden)return;
     if(this.walls.N){this.walls.N.visible=this.camera.position.z>space.d/2;this.walls.S.visible=!this.walls.N.visible;this.walls.W.visible=this.camera.position.x>space.w/2;this.walls.E.visible=!this.walls.W.visible;}
     this.renderer.render(this.scene,this.camera);
   }

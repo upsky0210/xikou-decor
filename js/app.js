@@ -113,8 +113,7 @@ function render(){
     inspected=documentState;
     invalid=violations(documentState.items);
   }
-  plan.set(state());
-  view3d?.set(state());
+  currentView().set(state());
   $('title').value=documentState.title;
   $('count').textContent=`${documentState.items.length} 件家具 · ${storageWarning?'請匯出保留':'瀏覽器自動存檔'}`;
   $('undo').disabled=!undo.length;
@@ -275,9 +274,10 @@ function products(){
     button.append(c,name,size);
     button.addEventListener('pointerdown',e=>{
       if(e.button!==0)return;
+      const previous={pending,selected};
       pending=p.id;
       selected=-1;
-      drag={
+      drag={previous,
         source:'catalog',id:e.pointerId,startX:e.clientX,startY:e.clientY,moved:false
       }
       ;
@@ -388,6 +388,7 @@ function catalogUp(e){
   products();
 }
 function cancelDrag(){
+  if(drag?.previous)({pending,selected}=drag.previous);
   drag=null;
   ghost=null;
   reason='';
@@ -537,7 +538,7 @@ async function switchView(next){
   $('scene').hidden=mode!=='3d';
   $('two').setAttribute('aria-pressed',String(mode==='2d'));
   $('three').setAttribute('aria-pressed',String(mode==='3d'));
-  view3d?.resize();
+  if(mode==='3d')view3d.resize();
   render();
 }
 $('two').onclick=()=>switchView('2d');

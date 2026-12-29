@@ -26,7 +26,7 @@ export class Plan2D{
     new ResizeObserver(()=>this.render()).observe(canvas.parentElement);
   }
   metrics(canvas=this.canvas,exporting=false){
-    const rect=canvas.getBoundingClientRect(),w=exporting?canvas.width:rect.width,h=exporting?canvas.height:rect.height,s=Math.min((w-110)/space.w,(h-140)/space.d)*(exporting?1:this.zoom);
+    const rect=canvas.getBoundingClientRect(),w=exporting?canvas.width:rect.width,h=exporting?canvas.height:rect.height,s=Math.min((w-(exporting?110:60))/space.w,(h-(exporting?140:60))/space.d)*(exporting?1:this.zoom);
     return{
       w,h,s,ox:(w-space.w*s)/2+(exporting?0:this.pan.x),oy:(h-space.d*s)/2+(exporting?0:this.pan.y)
     }
@@ -41,13 +41,17 @@ export class Plan2D{
   }
   hit(e){
     const p=this.point(e),items=this.state.items;
-    for(let i=items.length-1;
-    i>=0;
-    i--){
-      const b=bounds(items[i]);
-      if(p.x>=b.x1&&p.x<=b.x2&&p.z>=b.z1&&p.z<=b.z2)return i;
+    let best=-1, score=Infinity;
+    const scale=this.metrics().s;
+    for(let i=items.length-1;i>=0;i--){
+      const item=items[i], b=bounds(item);
+      const gap=Math.hypot(Math.max(0,b.x1-p.x,p.x-b.x2),Math.max(0,b.z1-p.z,p.z-b.z2));
+      const wall=byId[item.type].wall;
+      const reach=wall?.4:e.pointerType==='touch'?Math.max(0,22/scale-Math.min(b.x2-b.x1,b.z2-b.z1)/2):0;
+      const rank=gap+(item.type==='rug'?10:0);
+      if(gap<=reach&&rank<score){best=i;score=rank;}
     }
-    return-1;
+    return best;
   }
   set(state){
     this.state=state;
@@ -168,6 +172,12 @@ export class Plan2D{
         c.lineWidth=.012;
         c.strokeRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d);
       }
+      if(p.wall&&!exporting){
+        c.fillStyle='#674830';c.fillRect(-.17,-.36,.34,.32);
+        c.fillStyle='#fff7dc';c.fillRect(-.14,-.33,.28,.26);
+        c.fillStyle='#50927d';c.fillRect(-.11,-.20,.22,.09);
+        c.fillStyle='#eba643';c.fillRect(.03,-.30,.07,.07);
+      }
       c.fillStyle='#405d4d';
       if(!p.wall&&p.id!=='rug'){
         c.beginPath();
@@ -220,7 +230,7 @@ export class Plan2D{
       c.font='12px "Microsoft JhengHei"';
       c.fillText('六年四班 · 北 ↑ · 門向內開為示意，方向待確認',36,58);
     }
-    const sx=m.ox,sy=m.oy+space.d*m.s+28;
+    const sx=m.ox,sy=m.oy+space.d*m.s+(exporting?28:17);
     c.strokeStyle='#4d6854';
     c.lineWidth=2;
     c.beginPath();
