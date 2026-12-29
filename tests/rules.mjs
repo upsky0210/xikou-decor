@@ -159,4 +159,13 @@ test('目前作品讀不出來時改開第一份；整包損壞要回報 corrupt
   for(const bad of ['{','null','[]','{"saves":3}'])assert.equal(readSaves(bad).corrupt,true,bad);
   for(const empty of [null,''])assert.deepEqual(readSaves(empty),{saves:[],broken:[],active:null,corrupt:false});
 });
+test('七類目標、空教室與椅背通路',()=>{
+  assert.equal(passage([]).total,0);
+  assert.equal(passage(example(true).items).routes.size,5);
+  for(const t of ['long-table','round-table','beanbag','stool','teacher-desk','reading-tent','desk-set']){
+    assert.equal(passage([item(t,4,4)]).routes.size,1);
+  }
+  assert.deepEqual(passage([item('desk-set',4,4),item('locker',4,4.8)]).unreachable,[0]);
+  assert.equal(passage(example().items).routes.size,21);
+});
 console.log(`全部 ${count} 項測試通過。`);

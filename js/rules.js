@@ -93,6 +93,7 @@ export function snap(item){
 // 以 10 cm 網格搜尋可容納 60 cm 寬行人的區域；只走上下左右，避免穿越對角縫。
 export function passage(items){
   const step=.1,r=.3,nx=Math.floor(space.w/step),nz=Math.floor(space.d/step),blocked=new Uint8Array(nx*nz),seen=new Uint8Array(nx*nz),queue=[];
+  const parent=new Int32Array(nx*nz).fill(-1);
   const obstacles=items.filter(i=>i.type!=='rug'&&!byId[i.type].wall).map(i=>bounds(i,r));
   const point=(x,z)=>({
     x:x*step+step/2,z:z*step+step/2
@@ -125,28 +126,32 @@ export function passage(items){
     for(const [dx,dz]of [[1,0],[-1,0],[0,1],[0,-1]]){
       const a=x+dx,b=z+dz,j=b*nx+a;
       if(a<0||b<0||a>=nx||b>=nz||blocked[j]||seen[j])continue;
-      seen[j]=1;
+      seen[j]=1;parent[j]=k;
       queue.push(j);
     }
   }
-  const unreachable=[];
+  const unreachable=[],routes=new Map();
   items.forEach((item,index)=>{
-    if(item.type!=='desk-set')return;
-    const b=bounds(item);
-    let accessible=false;
+    if(!['desk-set','teacher-desk','reading-tent','stool','beanbag','round-table','long-table'].includes(item.type))return;
+    const b=bounds(item),p=byId[item.type];
+    // 課桌椅從椅背靠近，講桌從抽屜、帳篷從入口靠近。
+    const side=item.type==='desk-set'?1:['teacher-desk','reading-tent'].includes(item.type)?-1:0;
+    const angle=item.rot*Math.PI/180;
     for(const k of queue){
-      const p=point(k%nx,Math.floor(k/nx));
-      const dx=Math.max(b.x1-p.x,0,p.x-b.x2),dz=Math.max(b.z1-p.z,0,p.z-b.z2);
-      if(Math.hypot(dx,dz)<=.46){
-        accessible=true;
-        break;
-      }
+      const pos=point(k%nx,Math.floor(k/nx)),x=pos.x-item.x,z=pos.z-item.z;
+      if(side){
+        const along=(z*Math.cos(angle)-x*Math.sin(angle))*side;
+        if(along<p.d/2+r-1e-6||along>p.d/2+.46||Math.abs(x*Math.cos(angle)+z*Math.sin(angle))>p.w/2-.05)continue;
+      }else if(Math.hypot(Math.max(b.x1-pos.x,0,pos.x-b.x2),Math.max(b.z1-pos.z,0,pos.z-b.z2))>.46)continue;
+      const route=[];
+      for(let j=k;j>=0;j=parent[j])route.push(point(j%nx,Math.floor(j/nx)));
+      routes.set(index,route.reverse());
+      return;
     }
-    if(!accessible)unreachable.push(index);
-  }
-  );
+    unreachable.push(index);
+  });
   return{
-    unreachable,seen,blocked,nx,nz,step
+    routes,total:routes.size+unreachable.length,unreachable,seen,blocked,nx,nz,step
   }
   ;
 }

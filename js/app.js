@@ -549,7 +549,7 @@ $('fit').onclick=()=>currentView().fit();
 $('check').onclick=()=>{
   path=passage(documentState.items);
   const n=path.unreachable.length;
-  status(n?`有 ${n} 組課桌椅無法到達，已用紅框標出；綠色是可通行區域。`:'通行檢查通過！寬 60 cm 的通道能到達每組課桌椅旁。');
+  status(!path.total?'還沒有放座位或桌子。':n?`有 ${n} 處走不到，請移開紅框旁的家具。`:'通行檢查通過！60 cm 寬的通道能到達所有座位和桌子。');
   render();
 }
 ;
@@ -742,7 +742,8 @@ $('export').onclick=()=>{
   const body=dialog('匯出你的教室');
   const p=document.createElement('p');
   p.className='note';
-  p.textContent='JSON 可以讀回繼續編輯；PNG 適合分享與列印。';
+  $('check').click();
+  p.textContent=(invalid.length?invalidText()+' ':'')+$('status').textContent+' JSON 可以讀回繼續編輯；PNG 適合分享與列印。';
   body.append(p);
   action(body,'2D 平面圖 PNG',async()=>{
     ghost=null;
