@@ -23,6 +23,7 @@ import {
 }
 from './plan2d.js';
 const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
+import {missions,evaluate} from './missions.js';
 const key='xikou-decor:v1';
 let documentState=example(),saves=[],active=null,selected=-1,pending=null,ghost=null,reason='',path=null,undo=[],redo=[],mode='2d',view3d=null,drag=null,storageWarning=false;
 const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -121,6 +122,7 @@ function render(){
   for(const b of $('products').children)b.setAttribute('aria-pressed',String(b.dataset.type===pending));
   $('done').hidden=!pending;
   selection();
+  updateMission();
 }
 $('done').onclick=()=>{pending=null;render();status('已結束連續放置。');};
 function commit(next,message='已自動存到這台裝置。'){
@@ -815,6 +817,48 @@ window.addEventListener('keydown',e=>{
   }
 }
 );
+const bookKey='xikou-decor:book:v1';
+let badges=[],mission=null,checked=null,progress=[];
+try{
+  const ids=JSON.parse(localStorage.getItem(bookKey)||'[]');
+  badges=missions.map((_,i)=>i).filter(i=>Array.isArray(ids)&&ids.includes(i));
+}catch{}
+function updateMission(){
+  if(mission===null||checked===documentState)return;
+  checked=documentState;
+  progress=evaluate(mission,documentState.items);
+  const done=progress.filter(t=>t[1]).length;
+  $('book').textContent=done===progress.length?'★ 領徽章':'任務 '+done+'/'+progress.length;
+  $('book').title=missions[mission][0];
+}
+function note(host,text){
+  const p=document.createElement('p');p.textContent=text;host.append(p);return p;
+}
+function handbook(){
+  const body=dialog('設計師手冊');
+  if(mission!==null){
+    const [title,badge,story]=missions[mission];
+    note(body,title+'　'+story);
+    for(const [goal,ok] of progress)note(body,(ok?'☑ ':'□ ')+goal).className=ok?'met':'';
+    action(body,'繼續布置',()=>$('dialog').close());
+    action(body,'回到自由創作',()=>{mission=null;checked=null;$('book').textContent='設計手冊';$('dialog').close();});
+    if(progress.every(t=>t[1]))action(body,'領取「'+badge+'」',()=>{
+      if(!badges.includes(mission))badges.push(mission);
+      let text='獲得徽章 ★ '+badge;
+      try{localStorage.setItem(bookKey,JSON.stringify(badges));}catch{text+='（僅保留到關閉網頁）';}
+      mission=null;checked=null;$('book').textContent='設計手冊';handbook();note($('dialog-body'),text).className='met';
+    });
+  }
+  note(body,'徽章收藏 '+badges.length+' / '+missions.length+'　·　這台裝置共用。選任務會沿用目前的教室。');
+  missions.forEach(([name,badge,story],i)=>{
+    const card=action(body,(badges.includes(i)?'★ ':'☆ ')+name+'　·　'+badge,()=>{
+      mission=i;checked=null;updateMission();handbook();
+    });
+    card.className='mission';
+    const description=document.createElement('small');description.textContent=story;card.append(description);
+  });
+}
+$('book').onclick=handbook;
 render();
 if(!storageWarning)persist();
 if(startNotice)status(startNotice);

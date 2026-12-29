@@ -176,4 +176,10 @@ test('併桌、鄰近複製及貼牆轉向',()=>{
   const shelf=item('low-shelf',4,space.d-.175,90);
   assert.equal(nearby(shelf,[shelf],0).z,space.d-.6);
 });
+const {evaluate}=await import('../js/missions.js');
+test('任務要有完整動線和指定家具',()=>{
+  assert(evaluate(4,example().items).every(t=>t[1]));
+  for(let i=0;i<5;i++)assert(!evaluate(i,[]).every(t=>t[1]));
+  assert(evaluate(0,[item('rug',4,4),item('beanbag',3.5,4),item('beanbag',4.5,4),item('low-shelf',6,4)]).every(t=>t[1]));
+});
 console.log(`全部 ${count} 項測試通過。`);
