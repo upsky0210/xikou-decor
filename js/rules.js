@@ -205,3 +205,42 @@ export function layout(title,items){
   }
   ;
 }
+
+// 保留中心格線，接近其他家具時優先讓接觸邊對齊。
+export function join(item,items,ignore=-1){
+  const base=snap(item),p=byId[item.type];
+  if(p.wall||p.id==='rug')return base;
+  const b=bounds(item),hw=item.x-b.x1,hd=item.z-b.z1;
+  let best=base,distance=.19;
+  function tryEdge(x,z){
+    const gap=Math.hypot(item.x-x,item.z-z);
+    if(gap<distance&&!validate({...item,x,z},items,ignore)){
+      best={...item,x,z};distance=gap;
+    }
+  }
+  items.forEach((other,i)=>{
+    if(i===ignore||byId[other.type].wall||other.type==='rug')return;
+    const a=bounds(other);
+    for(const sign of [-1,1]){
+      const x=sign<0?a.x1-hw:a.x2+hw,z=sign<0?a.z1-hd:a.z2+hd;
+      if(b.z2>a.z1&&b.z1<a.z2)tryEdge(x,Math.abs(item.z-other.z)<.15?other.z:base.z);
+      if(b.x2>a.x1&&b.x1<a.x2)tryEdge(Math.abs(item.x-other.x)<.15?other.x:base.x,z);
+    }
+  });
+  return best;
+}
+export function nearby(item,items,ignore=-1){
+  const b=bounds(item),hw=item.x-b.x1,hd=item.z-b.z1;
+  const choices=[];
+  function add(i){
+    const distance=Math.hypot(i.x-item.x,i.z-item.z);
+    if(ignore<0?distance>.001:distance<=.76)choices.push({i,distance});
+  }
+  if(ignore>=0)add({...item,x:Math.min(space.w-hw,Math.max(hw,item.x)),z:Math.min(space.d-hd,Math.max(hd,item.z))});
+  for(const s of [-1,1]){
+    add({...item,x:item.x+s*hw*2});
+    add({...item,z:item.z+s*hd*2});
+  }
+  for(let x=0;x<=space.w+.1;x+=.25)for(let z=0;z<=space.d+.1;z+=.25)add(snap({...item,x,z}));
+  return choices.sort((a,b)=>a.distance-b.distance).find(({i})=>!validate(i,items,ignore))?.i;
+}

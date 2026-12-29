@@ -8,7 +8,7 @@ import {
 }
 from '../js/catalog.js';
 import {
-  validate,snap,passage,parseLayout,layout,bounds
+  join,nearby,validate,snap,passage,parseLayout,layout,bounds
 }
 from '../js/rules.js';
 import {
@@ -167,5 +167,13 @@ test('七類目標、空教室與椅背通路',()=>{
   }
   assert.deepEqual(passage([item('desk-set',4,4),item('locker',4,4.8)]).unreachable,[0]);
   assert.equal(passage(example().items).routes.size,21);
+});
+test('併桌、鄰近複製及貼牆轉向',()=>{
+  const desk=item('desk-set',4,4);
+  assert.equal(join({...desk,x:4.54},[desk]).x,4.6);
+  assert.equal(join({...desk,z:4.95},[desk]).z,4.9);
+  assert(Math.abs(nearby(desk,[desk]).x-4)<.61);
+  const shelf=item('low-shelf',4,space.d-.175,90);
+  assert.equal(nearby(shelf,[shelf],0).z,space.d-.6);
 });
 console.log(`全部 ${count} 項測試通過。`);

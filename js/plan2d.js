@@ -57,8 +57,13 @@ export class Plan2D{
     this.state=state;
     this.render();
   }
-  scale(f){
+  scale(f,e){
+    const before=e&&this.point(e);
     this.zoom=Math.max(.6,Math.min(3,this.zoom*f));
+    if(e){
+      const after=this.point(e),s=this.metrics().s;
+      this.pan.x+=(after.x-before.x)*s;this.pan.y+=(after.z-before.z)*s;
+    }
     this.render();
   }
   fit(){

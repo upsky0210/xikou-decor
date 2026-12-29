@@ -7,7 +7,7 @@ import {
 }
 from '../data/spaces.js';
 import {
-  snap,validate,layout,parseLayout,passage,violations
+  join,nearby,validate,layout,parseLayout,passage,violations
 }
 from './rules.js';
 import {
@@ -119,8 +119,10 @@ function render(){
   $('undo').disabled=!undo.length;
   $('redo').disabled=!redo.length;
   for(const b of $('products').children)b.setAttribute('aria-pressed',String(b.dataset.type===pending));
+  $('done').hidden=!pending;
   selection();
 }
+$('done').onclick=()=>{pending=null;render();status('已結束連續放置。');};
 function commit(next,message='已自動存到這台裝置。'){
   undo.push(copy(documentState));
   if(undo.length>100)undo.shift();
@@ -222,10 +224,8 @@ function rotate(){
     status('掛牆家具會依靠近的牆面自動轉向，請拖到另一面牆。');
     return;
   }
-  replaceItem({
-    ...item,rot:(item.rot+90)%360
-  }
-  );
+  const turned={...item,rot:(item.rot+90)%360};
+  replaceItem(nearby(turned,documentState.items,selected)||turned);
 }
 function remove(){
   if(selected<0)return;
@@ -237,22 +237,13 @@ function remove(){
 function duplicate(){
   const item=documentState.items[selected];
   if(!item)return;
-  for(let z=.25;
-  z<space.d;
-  z+=.25)for(let x=.25;
-  x<space.w;
-  x+=.25){
-    const next=snap({
-      ...item,x,z
-    }
-    );
-    if(!validate(next,documentState.items)){
-      const data=copy(documentState);
-      data.items.push(next);
-      selected=data.items.length-1;
-      commit(data,'已複製家具。');
-      return;
-    }
+  if(documentState.items.length>=400)return status('這間教室最多放置 400 件家具。');
+  const next=nearby(item,documentState.items);
+  if(next){
+    const data=copy(documentState);
+    selected=data.items.push(next)-1;
+    commit(data,'已複製家具。');
+    return;
   }
   status('教室裡沒有足夠空間可以複製這件家具。');
 }
@@ -309,7 +300,7 @@ for(const name of categories){
     category=name;
     pending=null;
     for(const b of $('categories').children)b.classList.toggle('active',b===button);
-    products();
+    products();render();
   }
   ;
   $('categories').append(button);
@@ -334,10 +325,9 @@ function preview(e){
     x:0,z:0
   }
   ;
-  ghost=snap({
+  ghost=join({
     ...base,x:point.x-offset.x,z:point.z-offset.z
-  }
-  );
+  },documentState.items,drag?.source==='item'?drag.index:-1);
   reason=validate(ghost,documentState.items,drag?.source==='item'?drag.index:-1);
   status(reason||'放開就能放在這裡。');
   render();
@@ -366,8 +356,13 @@ function finish(){
     next.items.push(ghost);
     selected=next.items.length-1;
   }
-  pending=null;
-  commit(next);
+  if(drag?.source==='new'){
+    selected=-1;
+    commit(next,'再點地板可連續放置，按「完成放置」即可編輯。');
+  }else{
+    pending=null;
+    commit(next);
+  }
 }
 function catalogMove(e){
   if(drag?.source!=='catalog'||drag.id!==e.pointerId)return;
@@ -482,6 +477,10 @@ function attach(view){
     }
     if(!drag||drag.id!==e.pointerId)return;
     if(drag.source==='item'&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
+    if(mode==='2d'&&drag.source==='empty'){
+      plan.pan.x+=e.clientX-drag.lastX;plan.pan.y+=e.clientY-drag.lastY;
+      drag.lastX=e.clientX;drag.lastY=e.clientY;plan.render();
+    }
     if(mode==='3d'&&e.pointerType==='touch'&&drag.source==='empty'){
       view3d.orbit(e.clientX-drag.lastX,e.clientY-drag.lastY);
       drag.lastX=e.clientX;
@@ -508,7 +507,7 @@ function attach(view){
 attach(plan);
 $('plan').addEventListener('wheel',e=>{
   e.preventDefault();
-  plan.scale(e.deltaY<0?1.1:1/1.1);
+  plan.scale(e.deltaY<0?1.1:1/1.1,e);
 }
 ,{
   passive:false
