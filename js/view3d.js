@@ -24,6 +24,9 @@ export class View3D {
     this.controls.maxDistance=26;
     this.scene.add(new THREE.HemisphereLight('#ffffff','#c9bfae',1.35),new THREE.AmbientLight('#ffffff',.45));
     const sun=new THREE.DirectionalLight('#fff6e0',1.6);
+    this.sun=sun;
+    this.skyLight=this.scene.children[0];
+    this.lamps=new THREE.Group();this.scene.add(this.lamps);
     sun.position.set(-4,8,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;
     Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:.1,far:30});this.scene.add(sun);
     this.geometries=new Map();this.materials=new Map();this.walls={};
@@ -136,12 +139,17 @@ export class View3D {
   set(state) {
     this.state=state;
     for(const child of this.furniture.children)if(child.type==='Box3Helper'){child.geometry.dispose();child.material.dispose();}
-    this.furniture.clear();state.items.forEach((item,index)=>this.addItem(item,index));if(state.ghost)this.addItem(state.ghost,-2);this.render();
+    this.lamps.clear();this.furniture.clear();state.items.forEach((item,index)=>this.addItem(item,index));if(state.ghost)this.addItem(state.ghost,-2);this.render();
   }
   addItem(item,index) {
     const group=new THREE.Group(),invalid=index===-2&&this.state.reason;
     for(const b of parts(item))this.box(group,b.w,b.h,b.d,b.x,b.y,b.z,invalid?'#d85c51':b.color,invalid?'wool':b.material);
     group.rotation.y=-item.rot*Math.PI/180;group.position.set(item.x,0,item.z);group.userData.index=index;this.furniture.add(group);
+    if(item.type==='star-lamp'&&index>=0&&this.lamps.children.length<3){
+      const lamp=new THREE.PointLight('#ffbc4a',3.5,3.6);
+      lamp.position.set(item.x,1.17,item.z-.22);
+      this.lamps.add(lamp);
+    }
     const bad=this.state.invalid?.includes(index);
     if(index===this.state.selected||index===-2||bad||this.state.path?.unreachable.includes(index)) {
       const b=bounds(item),red=invalid||bad||this.state.path?.unreachable.includes(index);
@@ -155,8 +163,35 @@ export class View3D {
     this.cast(e);const hits=this.ray.intersectObjects(this.furniture.children,true);
     for(const h of hits){let o=h.object;while(o.parent&&o.parent!==this.furniture)o=o.parent;if(o.userData.index>=0)return o.userData.index;}return -1;
   }
+  weather(index){
+    const [sky,sun,power,ambient,x]=[
+      ['#f3eee3','#fff6e0',1.6,1.35,-4],['#b9dff4','#fff0c5',2,1.55,7],
+      ['#f0ad87','#ff994a',2.4,.8,12],['#222e54','#809dee',.52,.23,4],
+      ['#8398aa','#b9d6e8',.63,1,-4]
+    ][index];
+    this.scene.background.set(sky);
+    this.sun.color.set(sun);this.sun.intensity=power;this.sun.position.x=x;
+    this.skyLight.intensity=ambient;
+    if(!this.rain){
+      const points=[];
+      for(let i=0;i<560;i++){
+        const x=Math.random()*14-2,y=Math.random()*6,z=i%2?-Math.random()*2-.18:space.d+Math.random()*2+.18;
+        points.push(x,y,z,x-.04,y-.18,z);
+      }
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+      this.rain=new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:'#d9f3ff',opacity:.7,transparent:true}));
+      this.scene.add(this.rain);
+    }
+    this.rain.visible=index===4;
+    this.render();
+  }
   render() {
     if(this.host.hidden)return;
+    if(this.rain?.visible){
+      this.rain.position.y=-(performance.now()%800)/400;
+      if(!this.rainFrame)this.rainFrame=requestAnimationFrame(()=>{this.rainFrame=null;this.render();});
+    }
     if(this.walls.N){this.walls.N.visible=this.camera.position.z>space.d/2;this.walls.S.visible=!this.walls.N.visible;this.walls.W.visible=this.camera.position.x>space.w/2;this.walls.E.visible=!this.walls.W.visible;}
     if(this.inside)for(const wall of Object.values(this.walls))wall.visible=true;
     this.renderer.render(this.scene,this.camera);

@@ -132,7 +132,7 @@ export function passage(items){
   }
   const unreachable=[],routes=new Map();
   items.forEach((item,index)=>{
-    if(!['desk-set','teacher-desk','reading-tent','stool','beanbag','round-table','long-table'].includes(item.type))return;
+    if(!['desk-set','teacher-desk','reading-tent','stool','beanbag','mushroom','cat-seat','whale','round-table','long-table'].includes(item.type))return;
     const b=bounds(item),p=byId[item.type];
     // 課桌椅從椅背靠近，講桌從抽屜、帳篷從入口靠近。
     const side=item.type==='desk-set'?1:['teacher-desk','reading-tent'].includes(item.type)?-1:0;

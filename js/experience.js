@@ -98,7 +98,7 @@ export function experience(view,kind,selected,path,button,status,leave){
   function interact(index){
     const item=items[index],group=view.furniture.children.find(g=>g.userData.index===index);
     if(!item||!group)return;
-    if(['desk-set','stool','beanbag'].includes(item.type)){
+    if(['desk-set','stool','beanbag','mushroom','cat-seat','whale'].includes(item.type)){
       if(!path.routes.has(index))return status('走不到這個座位，請先把路讓出來。');
       if(!sitting)standing.copy(camera.position);
       sitting=true;yaw=-item.rot*Math.PI/180;pitch=-.07;

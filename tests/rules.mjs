@@ -25,8 +25,8 @@ function test(name,fn){
   console.log('通過：'+name);
   count++;
 }
-test('20 種家具與四種配色',()=>{
-  assert.equal(catalog.length,20);
+test('25 種家具與四種配色',()=>{
+  assert.equal(catalog.length,25);
   assert(catalog.every(p=>p.colors.length===4));
 }
 );

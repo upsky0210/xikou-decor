@@ -148,3 +148,5 @@ dialog::backdrop { background:#29282080; }
  .brand small,.logo {display:none}
  header{gap:8px}
 }
+
+#sky{min-width:78px;padding:6px}.playing #sky{display:none}@media(max-width:1150px){.dock:has(#selection:not([hidden])) #sky{display:none}}

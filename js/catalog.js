@@ -15,6 +15,7 @@ export const colors={
 ;
 export const categories=['桌椅','收納','教學設備','布置裝飾','植物','地墊'];
 const rows=[['desk-set','課桌椅（一組）',.6,.9,.75,0],['teacher-desk','老師講桌',1.2,.6,.9,0],['round-table','圓桌',1.2,1.2,.75,0],['long-table','長桌',1.8,.9,.75,0],['stool','圓凳',.35,.35,.45,0],['low-shelf','矮書櫃',1.2,.35,.9,1],['tall-shelf','高書櫃',.9,.4,1.8,1],['locker','學生置物櫃',1.8,.45,1.2,1],['tv-cart','大電視推車',1.4,.6,1.8,2],['whiteboard','活動白板',1.5,.6,1.8,2],['plant-s','小盆栽',.4,.4,.6,4],['plant-l','大盆栽',.6,.6,1.5,4],['rug','地毯',2,1.4,.02,5],['beanbag','懶骨頭',.8,.8,.6,3],['reading-tent','閱讀小帳篷',1.2,1.2,1.3,3],['bin-set','垃圾分類桶',1.2,.4,.8,1],['broom-cabinet','掃具櫃',.6,.5,1.8,1],['fish-tank','魚缸',.9,.45,1.1,3],['poster','海報',.6,.06,.85,3],['bulletin','布告欄',1.8,.08,.9,3]];
+rows.push(['mushroom','森林蘑菇凳',.5,.5,.45,0],['cat-seat','貓咪沙發',.9,.78,.94,3],['rocket','火箭書櫃',.8,.52,1.6,1],['star-lamp','星星立燈',.44,.44,1.35,3],['whale','鯨魚長椅',1.45,.64,.82,0]);
 export const catalog=rows.map(([id,name,w,d,h,c])=>({
   id,name,w,d,h,category:categories[c],colors:['wood','white','blue','green'],wall:['poster','bulletin'].includes(id)
 }
@@ -126,6 +127,50 @@ export function parts(item) {
     box(0,p.h*.32,0,p.w*.52,.02,p.d*.52,'#6d5434','concrete');
     box(0,p.h*.58,0,.055,p.h*.5,.055,darkWood);
     for(let i=0;i<4;i++)box(0,p.h*(.47+i*.14),0,p.w*(1-i*.18),p.h*.16,p.d*(.88-i*.14),i%2?'#6aa34e':'#4d8c3d','leaves');
+  }
+  else if(item.type==='mushroom'){
+    box(0,.14,0,.24,.28,.24,'#f8e8ce');
+    box(0,.32,0,.5,.12,.5,c,'wool');
+    box(0,.405,0,.4,.07,.4,c,'wool');
+    for(const x of [-.12,.12])for(const z of [-.12,.12])box(x,.445,z,.075,.01,.075,'#fff5d5');
+  }
+  else if(item.type==='cat-seat'){
+    box(0,.2,0,.9,.4,.78,c,'wool');
+    box(0,.6,.28,.86,.4,.21,c,'wool');
+    for(const s of [-1,1]){
+      box(.31*s,.87,.28,.16,.14,.18,c,'wool');
+      box(.31*s,.85,.18,.08,.09,.025,'#f6b9a6');
+      box(.17*s,.67,.16,.06,.08,.038,'#382d2d');
+      box(.38*s,.46,-.09,.14,.14,.56,c,'wool');
+    }
+    box(0,.59,.15,.09,.05,.04,'#f6b9a6');
+  }
+  else if(item.type==='rocket'){
+    for(const s of [-1,1]){
+      box(.26*s,.62,0,.07,1.24,.5,'#e9dfc7');
+      box(.34*s,.23,0,.12,.46,.46,c);
+    }
+    box(0,.66,.21,.46,1.1,.04,c);
+    for(let j=0;j<3;j++){
+      box(0,.11+j*.36,0,.46,.05,.5,'#efddc4');
+      for(let k=0;k<4;k++)box(-.16+k*.085,.25+j*.36,-.04,.075,.23,.26,[c,'#e5af47','#427982','#b04f42'][k]);
+      box(0,1.3+j*.12,0,.6-j*.17,.12,.52-j*.12,c);
+    }
+  }
+  else if(item.type==='star-lamp'){
+    box(0,.04,0,.4,.08,.4,c);
+    box(0,.57,0,.055,1.04,.055,c);
+    for(const [x,y,w,h] of [[0,1.14,.26,.24],[0,1.3,.1,.1],[0,1.18,.44,.08],[-.12,1.02,.09,.09],[.12,1.02,.09,.09]])
+      box(x,y,0,w,h,.14,'#ffda69','plain');
+  }
+  else if(item.type==='whale'){
+    box(-.1,.23,0,1.13,.38,.64,c,'wool');
+    box(-.1,.12,-.02,1.08,.18,.6,'#efe6d7','wool');
+    box(-.1,.49,.23,1.13,.22,.16,c,'wool');
+    box(.52,.42,0,.2,.28,.2,c,'wool');
+    for(const s of [-1,1])box(.62,.59,s*.14,.2,.15,.26,c,'wool');
+    box(-.5,.32,-.316,.07,.07,.008,'#243649');
+    for(let j=0;j<2;j++)box(-.45+j*.13,.71,.22,.06,.19,.06,'#80cbdc','glass');
   }
   else if(item.type==='rug') {
     box(0,.006,0,p.w,.012,p.d,c,'wool');

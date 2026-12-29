@@ -538,6 +538,7 @@ async function switchView(next){
   mode=next;
   $('plan').hidden=mode!=='2d';
   document.querySelector('.stage-badge').hidden=mode==='3d';
+  $('sky').hidden=mode!=='3d';
   $('scene').hidden=mode!=='3d';
   $('two').setAttribute('aria-pressed',String(mode==='2d'));
   $('three').setAttribute('aria-pressed',String(mode==='3d'));
@@ -892,3 +893,5 @@ async function play(kind){
 }
 $('walk').onclick=()=>play('walk');
 $('bell').onclick=()=>play('bell');
+
+$('sky').onchange=()=>view3d.weather($('sky').selectedIndex);
