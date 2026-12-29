@@ -404,6 +404,7 @@ function attach(view){
   const canvas=view.canvas;
   canvas.addEventListener('pointerdown',e=>{
     if(e.button!==0)return;
+    if(playing)return;
     pointers.set(e.pointerId,{
       x:e.clientX,y:e.clientY
     }
@@ -793,7 +794,7 @@ $('import').onchange=async e=>{
 }
 ;
 window.addEventListener('keydown',e=>{
-  if($('dialog').open||['SELECT','INPUT'].includes(document.activeElement.tagName))return;
+  if(playing||$('dialog').open||['SELECT','INPUT'].includes(document.activeElement.tagName))return;
   if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){
     e.preventDefault();
     history(e.key.toLowerCase()==='z'&&!e.shiftKey);
@@ -818,3 +819,32 @@ render();
 if(!storageWarning)persist();
 if(startNotice)status(startNotice);
 else if(invalid.length)status(invalidText());
+
+let playing=false;
+async function play(kind){
+  if(playing)return;
+  if(invalid.length)return status('請先移開紅框家具，再進入體驗。');
+  playing=true;
+  try{
+    await switchView('3d');
+    if(mode!=='3d'){playing=false;return;}
+    const {experience}=await import('./experience.js');
+    const seat=selected;
+    selected=-1;pending=null;path=passage(documentState.items);
+    render();
+    document.body.classList.add('playing');
+    const bar=$('playbar');
+    bar.hidden=false;
+    const leave=()=>{
+      playing=false;
+      document.body.classList.remove('playing');
+      bar.hidden=true;bar.replaceChildren();
+      view3d.resize();render();status('回到布置模式。');
+    };
+    experience(view3d,kind,seat,path,(label,fn)=>action(bar,label,fn),status,leave);
+  }catch(e){
+    playing=false;document.body.classList.remove('playing');console.error(e);status('體驗模式啟動失敗，請重新整理。');
+  }
+}
+$('walk').onclick=()=>play('walk');
+$('bell').onclick=()=>play('bell');

@@ -158,6 +158,7 @@ export class View3D {
   render() {
     if(this.host.hidden)return;
     if(this.walls.N){this.walls.N.visible=this.camera.position.z>space.d/2;this.walls.S.visible=!this.walls.N.visible;this.walls.W.visible=this.camera.position.x>space.w/2;this.walls.E.visible=!this.walls.W.visible;}
+    if(this.inside)for(const wall of Object.values(this.walls))wall.visible=true;
     this.renderer.render(this.scene,this.camera);
   }
   png() { this.resize();this.render();return new Promise(resolve=>this.canvas.toBlob(resolve,'image/png')); }

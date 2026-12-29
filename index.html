@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>布置溪口 1B｜教室布置模式</title>
-<link rel="stylesheet" href="style.css?v=1B4">
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","./js/app.js?v=1B4":"./js/app.js?v=1B4","./js/catalog.js":"./js/catalog.js?v=1B4","./js/examples.js":"./js/examples.js?v=1B4","./js/materials3d.js":"./js/materials3d.js?v=1B4","./js/plan2d.js":"./js/plan2d.js?v=1B4","./js/rules.js":"./js/rules.js?v=1B4","./js/store.js":"./js/store.js?v=1B4","./js/view3d.js":"./js/view3d.js?v=1B4","./data/spaces.js":"./data/spaces.js?v=1B4"}}</script>
+<title>布置溪口 1C｜教室布置模式</title>
+<link rel="stylesheet" href="style.css?v=1C">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","./js/app.js?v=1C":"./js/app.js?v=1C","./js/catalog.js":"./js/catalog.js?v=1C","./js/examples.js":"./js/examples.js?v=1C","./js/experience.js":"./js/experience.js?v=1C","./js/materials3d.js":"./js/materials3d.js?v=1C","./js/plan2d.js":"./js/plan2d.js?v=1C","./js/rules.js":"./js/rules.js?v=1C","./js/store.js":"./js/store.js?v=1C","./js/view3d.js":"./js/view3d.js?v=1C","./data/spaces.js":"./data/spaces.js?v=1C"}}</script>
 </head>
 <body>
 <header>
@@ -13,7 +13,7 @@
 <b class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></b>
 <div>
 <strong>布置溪口</strong>
-<small>校園創作室 · 1B</small>
+<small>校園創作室 · 1C</small>
 </div>
 </div>
 <label class="title-label">作品名稱<select id="title" aria-label="作品名稱">
@@ -47,6 +47,8 @@
 </h2>
 </div>
 <div class="view-switch">
+<button id="walk">走進教室</button>
+<button id="bell">上課鐘</button>
 <button id="two" aria-pressed="true">▦ 2D 俯視</button>
 <button id="three" aria-pressed="false">◇ 3D 立體</button>
 </div>
@@ -61,6 +63,7 @@
 </div>
 <div class="dock"><button id="done" hidden>完成放置</button><div id="selection" hidden>
 </div>
+<div id="playbar" hidden></div>
 <div class="zoom">
 <button id="zoomout" aria-label="縮小">−</button>
 <button id="fit">全景</button>
@@ -93,7 +96,7 @@
 </div>
 </dialog>
 <input type="file" id="import" accept=".json,application/json" hidden>
-<script type="module" src="js/app.js?v=1B4">
+<script type="module" src="js/app.js?v=1C">
 </script>
 </body>
 </html>

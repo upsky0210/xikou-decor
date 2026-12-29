@@ -122,3 +122,18 @@ dialog::backdrop { background:#29282080; }
 }
 
 .save-row canvas{width:84px;height:auto;border:1px solid #aa9c84}.save-row small{display:block;font:12px sans-serif;margin-top:4px}
+
+#walk,#bell {background:#f8d986}
+#walk {background:#b5ddcb}
+@media(max-width:1150px){
+ .view-switch button {padding:6px 9px;font-size:15px}
+ .workspace-top h2 small {display:none}
+}
+.playing :is(header,aside,.workspace-top,.zoom,#check,.help,#selection,#done) {display:none}
+.playing main {display:flex;height:100dvh;min-height:0}
+.playing .workspace {flex:1}
+#playbar {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#playbar button:first-child {background:#f8d986}
+#playbar button {touch-action:none;user-select:none;-webkit-touch-callout:none}
+.playing #stage {min-height:160px}
+.playing #scene canvas {touch-action:none}
