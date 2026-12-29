@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {
-  space
+  space,clearance
 }
 from '../data/spaces.js';
 import {
@@ -40,7 +40,7 @@ test('家具碰撞、相鄰、牆外與旋轉尺寸',()=>{
 );
 test('門口淨空與黑板高家具',()=>{
   const door=space.fixed.find(f=>f.kind==='door');
-  assert.match(validate(item('stool',door.at+.5,.5),[]),/門口/);
+  assert.match(validate(item('stool',door.at+.5,clearance-.05),[]),/門口/);
   assert.match(validate(item('tall-shelf',.8,4),[]),/黑板/);
   assert.equal(validate(item('low-shelf',.7,4),[]),'');
 }
@@ -125,7 +125,7 @@ test('材質 UV 依公尺重複，不隨方塊拉伸',()=>{
 const {readFileSync}=await import('node:fs');
 test('1A 可讀取第一版實際匯出的布置檔',()=>{
   const text=readFileSync(new URL('./fixtures/第1版布置.json',import.meta.url),'utf8');
-  const original=JSON.parse(text),result=parseLayout(text);assert.deepEqual(result,original);assert.equal(result.items.length,22);
+  const original=JSON.parse(text),result=parseLayout(text,{rules:false});assert.throws(()=>parseLayout(text),/門口/);assert.equal(result.items.filter((i,n)=>validate(i,result.items,n)).length,2);assert.deepEqual(result,original);assert.equal(result.items.length,22);
 });
 
 // ---- 瀏覽器存檔（js/store.js）：2026-11-13 檢查報告 A1 ----

@@ -534,6 +534,7 @@ async function switchView(next){
   }
   mode=next;
   $('plan').hidden=mode!=='2d';
+  document.querySelector('.stage-badge').hidden=mode==='3d';
   $('scene').hidden=mode!=='3d';
   $('two').setAttribute('aria-pressed',String(mode==='2d'));
   $('three').setAttribute('aria-pressed',String(mode==='3d'));
@@ -626,6 +627,7 @@ function files(){
   }
   );
   action(actions,'讀取 JSON',()=>$('import').click());
+  action(actions,'空白教室',()=>load(layout(titles[0],[]))).disabled=full();
   for(const [label,group]of [['範例：一般教室',false],['範例：小組討論',true]])action(actions,label,()=>{
     if(full()){
       status('請先刪除一份作品再新增範例。');
@@ -639,7 +641,10 @@ function files(){
     row.className='save-row';
     const strong=document.createElement('strong');
     strong.textContent=(s.id===active?'● ':'')+s.data.title;
-    row.append(strong);
+    const meta=document.createElement('small');
+    meta.textContent=new Date(s.data.updatedAt).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})+' · '+s.data.items.length+' 件';
+    strong.append(meta);
+    row.append(plan.thumbnail(s.data),strong);
     action(row,'開啟',()=>load(s.data,s.id));
     action(row,'複製',()=>{
       if(full()){
@@ -738,6 +743,8 @@ function download(blob,name){
   status('已產生檔案，請在瀏覽器下載項目中儲存。');
 }
 $('export').onclick=()=>{
+  const stamp=new Date(Date.now()+8*3600000).toISOString().slice(0,19).replace(/[-:]/g,'').replace('T','-');
+  const filename=documentState.title+'-'+stamp;
   const body=dialog('匯出你的教室');
   const p=document.createElement('p');
   p.className='note';
@@ -747,7 +754,7 @@ $('export').onclick=()=>{
   action(body,'2D 平面圖 PNG',async()=>{
     ghost=null;
     render();
-    download(await plan.png(),documentState.title+'-平面圖.png');
+    download(await plan.png(),filename+'-平面圖.png');
   }
   );
   action(body,'3D 截圖 PNG',async()=>{
@@ -755,13 +762,13 @@ $('export').onclick=()=>{
     if(!view3d)return;
     ghost=null;
     render();
-    download(await view3d.png(),documentState.title+'-立體圖.png');
+    download(await view3d.png(),filename+'-立體圖.png');
   }
   );
-  action(body,'布置檔 JSON',()=>download(new Blob([JSON.stringify(layout(documentState.title,documentState.items),null,2)],{
+  action(body,'布置檔 JSON',()=>download(new Blob([JSON.stringify(layout(documentState.title,documentState.items),(k,v)=>k==='x'||k==='z'?Math.round(v*1000)/1000:v,2)],{
     type:'application/json'
   }
-  ),documentState.title+'.json'));
+  ),filename+'.json'));
 }
 ;
 $('import').onchange=async e=>{

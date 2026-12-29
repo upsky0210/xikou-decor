@@ -98,6 +98,8 @@ export class View3D {
             const p=f.from+(f.to-f.from)*t;this.along(group,wall,p-.018,p+.018,1,1.24,'#e5e7dc','plain',.085);
           }
         } else if(f.kind==='door') {
+          this.box(group,.05,2.26,f.leaf,f.at,1.13,f.leaf/2,'#b58a5e','planks');
+          this.box(group,.11,.05,.05,f.at,1,f.leaf-.09,'#e0c378','plain');
           for(const p of [f.at,f.at+f.width])this.along(group,wall,p-.045,p+.045,0,2.34,'#b18b5b','planks',.17);
           this.along(group,wall,f.at-.045,f.at+f.width+.045,2.3,.08,'#b18b5b','planks',.17);
         } else if(f.kind==='board') {

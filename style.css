@@ -120,3 +120,5 @@ dialog::backdrop { background:#29282080; }
  .workspace-top h2 {font-size:21px}
  .stage-badge {left:8px;top:8px}
 }
+
+.save-row canvas{width:84px;height:auto;border:1px solid #aa9c84}.save-row small{display:block;font:12px sans-serif;margin-top:4px}

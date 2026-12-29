@@ -1,5 +1,5 @@
 import {
-  space
+  space,clearance
 }
 from '../data/spaces.js';
 import {
@@ -135,26 +135,20 @@ export class Plan2D{
     for(const f of space.fixed){
       const b=fixedRect(f,.06);
       if(f.kind==='door'){
-        if(!this.floorPattern){
-      const texture=document.createElement('canvas');texture.width=texture.height=64;
-      const t=texture.getContext('2d');t.fillStyle='#e1dfd7';t.fillRect(0,0,64,64);
-      for(let i=0;i<150;i++){t.fillStyle=['#b9b8b0','#efeee6','#cac7bc','#9e9c93'][i%4];t.fillRect((i*31)%64,(i*47+Math.floor(i/64)*11)%64,1,1);}
-      this.floorPattern=c.createPattern(texture,'repeat');this.floorPattern.setTransform(new DOMMatrix().scale(1/64));
-    }
-    c.fillStyle=this.floorPattern;
+        c.fillStyle=this.floorPattern;
         c.fillRect(f.at,-.09,f.width,.18);
         c.fillStyle='#d4bc6e22';
-        c.fillRect(f.at,0,f.width,.9);
+        c.fillRect(f.at,0,f.width,clearance);
         c.strokeStyle='#b5a36d';
         c.lineWidth=.018;
         c.setLineDash([.06,.04]);
         c.beginPath();
-        c.arc(f.at,0,f.width,0,Math.PI/2);
+        c.arc(f.at,0,f.leaf,0,Math.PI/2);
         c.stroke();
         c.setLineDash([]);
         c.beginPath();
         c.moveTo(f.at,0);
-        c.lineTo(f.at,f.width);
+        c.lineTo(f.at,f.leaf);
         c.stroke();
       }
       else{
@@ -247,6 +241,13 @@ export class Plan2D{
     c.lineTo(sx+m.s,sy+4);
     c.stroke();
     c.fillText('1 公尺',sx+m.s+8,sy+4);
+  }
+  thumbnail(data){
+    const canvas=document.createElement('canvas');
+    canvas.width=480;canvas.height=440;
+    const old=this.state;
+    try{this.state=data;this.render(canvas,true);}finally{this.state=old;}
+    return canvas;
   }
   png(){
     const canvas=document.createElement('canvas');

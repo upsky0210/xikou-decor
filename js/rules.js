@@ -3,7 +3,7 @@ import {
 }
 from './catalog.js';
 import {
-  space
+  space,clearance
 }
 from '../data/spaces.js';
 export function bounds(item,pad=0){
@@ -14,7 +14,7 @@ export function bounds(item,pad=0){
   ;
 }
 export function overlaps(a,b){
-  return a.x1<b.x2-1e-6&&a.x2>b.x1+1e-6&&a.z1<b.z2-1e-6&&a.z2>b.z1+1e-6;
+  return a.x1<b.x2-.00051&&a.x2>b.x1+.00051&&a.z1<b.z2-.00051&&a.z2>b.z1+.00051;
 }
 export function wallOf(item){
   const p=byId[item.type];
@@ -48,10 +48,10 @@ export function validate(item,items,ignore=-1){
   const p=byId[item.type];
   if(!p)return'找不到這件家具。';
   const b=bounds(item);
-  if(b.x1< -1e-6||b.z1< -1e-6||b.x2>space.w+1e-6||b.z2>space.d+1e-6)return'家具不能超出牆壁。';
+  if(b.x1< -1e-6||b.z1< -1e-6||b.x2>space.w+.0005||b.z2>space.d+.0005)return'家具不能超出牆壁。';
   if(p.wall&&!wallOf(item))return'海報和布告欄只能貼在牆上。';
+  if(space.keepClear.some(area=>overlaps(b,area)))return `門口前 ${clearance*100} cm 要保持淨空。`;
   for(const f of space.fixed){
-    if(f.kind==='door'&&overlaps(b,fixedRect(f,.9)))return'門口前 90 cm 要保持淨空。';
     if(f.kind==='board'&&(p.h>1.2||p.wall)&&overlaps(b,fixedRect(f,1.2)))return'黑板前 120 cm 不能放高家具或掛飾。';
     if(f.kind==='window'&&(p.h>1.2||p.wall)&&overlaps(b,fixedRect(f,.25)))return'高家具和掛飾不能擋住窗戶。';
   }
@@ -175,7 +175,7 @@ export function parseLayout(value,{rules=true}={}){
   }
   if(!data||data.schema!=='xikou-decor.layout'||data.v!==1||data.space!==space.id||!titles.includes(data.title)||!Array.isArray(data.items)||data.items.length>400||typeof data.updatedAt!=='string'||!Number.isFinite(Date.parse(data.updatedAt)))throw new Error('這不是支援的第 1 版溪口布置檔，請確認教室、作品名稱與版本。');
   const items=data.items.map(i=>{
-    if(!i||!byId[i.type]||!Number.isFinite(i.x)||!Number.isFinite(i.z)||![0,90,180,270].includes(i.rot)||!byId[i.type].colors.includes(i.color))throw new Error('布置檔含有不支援的家具、座標、角度或配色。');
+    if(!i||typeof i.type!=='string'||!Object.hasOwn(byId,i.type)||!Number.isFinite(i.x)||!Number.isFinite(i.z)||![0,90,180,270].includes(i.rot)||!byId[i.type].colors.includes(i.color))throw new Error('布置檔含有不支援的家具、座標、角度或配色。');
     return{
       type:i.type,x:i.x,z:i.z,rot:i.rot,color:i.color
     }
